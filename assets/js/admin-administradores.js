@@ -1,8 +1,6 @@
 import { supabase } from './supabase.js'
 import { ehAdministrador } from './sessao.js'
 
-// ── Utilitários ──────────────────────────────────────────────────────────────
-
 function aviso(elId, msg, tipo) {
   const el = document.getElementById(elId)
   if (!el) return
@@ -28,14 +26,9 @@ function corAvatar(nome = '') {
   return cores[Math.abs(hash) % cores.length]
 }
 
-// ── Estado global ─────────────────────────────────────────────────────────────
-
-let usuarioAtual = null  // { id, nome, email, fone }
-
-// ── Carregar e renderizar equipe ──────────────────────────────────────────────
+let usuarioAtual = null
 
 async function carregarEquipe() {
-  // fone fica em administrador, não em usuario
   const { data, error } = await supabase
     .from('administrador')
     .select('id_usuario, situacao, fone, usuario(id, nome, email)')
@@ -82,7 +75,6 @@ async function carregarEquipe() {
     lista.appendChild(item)
   }
 
-  // Eventos dos botões
   for (const btn of lista.querySelectorAll('.btn-toggle')) {
     btn.addEventListener('click', () => toggleSituacao(btn.dataset.id, btn.dataset.sit))
   }
@@ -90,8 +82,6 @@ async function carregarEquipe() {
     btn.addEventListener('click', () => removerAdmin(btn.dataset.id, btn.dataset.nome))
   }
 }
-
-// ── Inativar / Reativar ───────────────────────────────────────────────────────
 
 async function toggleSituacao(idUsuario, situacaoAtual) {
   const nova = situacaoAtual === 'ativo' ? 'inativo' : 'ativo'
@@ -106,8 +96,6 @@ async function toggleSituacao(idUsuario, situacaoAtual) {
   }
   carregarEquipe()
 }
-
-// ── Remover admin ─────────────────────────────────────────────────────────────
 
 async function removerAdmin(idUsuario, nome) {
   if (!confirm(`Remover "${nome}" da equipe de administradores? A conta de acesso será mantida, mas ela perderá o acesso ao painel.`)) return
@@ -124,13 +112,10 @@ async function removerAdmin(idUsuario, nome) {
   carregarEquipe()
 }
 
-// ── Meus dados ────────────────────────────────────────────────────────────────
-
 function carregarMeusDados() {
   if (!usuarioAtual) return
   document.getElementById('meus-nome').value = usuarioAtual.nome ?? ''
   document.getElementById('meus-email').value = usuarioAtual.email ?? ''
-  // fone vem de administrador.fone, carregado no boot
   document.getElementById('meus-telefone').value = usuarioAtual.fone ?? ''
 }
 
@@ -152,7 +137,6 @@ document.getElementById('form-meus-dados')?.addEventListener('submit', async (e)
   btn.disabled = true
   btn.textContent = 'Salvando...'
 
-  // Atualiza nome em usuario
   const { error: errU } = await supabase
     .from('usuario')
     .update({ nome })
@@ -165,7 +149,6 @@ document.getElementById('form-meus-dados')?.addEventListener('submit', async (e)
     return
   }
 
-  // Atualiza fone em administrador
   const { error: errF } = await supabase
     .from('administrador')
     .update({ fone })
@@ -178,7 +161,6 @@ document.getElementById('form-meus-dados')?.addEventListener('submit', async (e)
     return
   }
 
-  // Atualiza email/senha no auth se mudou
   const authUpdate = {}
   if (email !== usuarioAtual.email) authUpdate.email = email
   if (senha) authUpdate.password = senha
@@ -191,7 +173,6 @@ document.getElementById('form-meus-dados')?.addEventListener('submit', async (e)
       btn.textContent = 'Salvar meus dados'
       return
     }
-    // Atualiza email também em usuario (campo denormalizado)
     if (authUpdate.email) {
       await supabase.from('usuario').update({ email }).eq('id', usuarioAtual.id)
     }
@@ -209,8 +190,6 @@ document.getElementById('form-meus-dados')?.addEventListener('submit', async (e)
   btn.disabled = false
   btn.textContent = 'Salvar meus dados'
 })
-
-// ── Adicionar administrador ───────────────────────────────────────────────────
 
 document.getElementById('form-add-admin')?.addEventListener('submit', async (e) => {
   e.preventDefault()
@@ -230,7 +209,6 @@ document.getElementById('form-add-admin')?.addEventListener('submit', async (e) 
   btn.disabled = true
   btn.textContent = 'Adicionando...'
 
-  // 1. Cria conta no Supabase Auth
   const { data: authData, error: errAuth } = await supabase.auth.signUp({
     email,
     password: senha,
@@ -246,7 +224,6 @@ document.getElementById('form-add-admin')?.addEventListener('submit', async (e) 
     return
   }
 
-  // 2. Insere na tabela usuario (sem telefone — não existe essa coluna)
   const { data: novoUsuario, error: errU } = await supabase
     .from('usuario')
     .insert({ nome, email, auth_id: authData.user.id, id_tipo: 1, id_situacao: 2 })
@@ -260,7 +237,6 @@ document.getElementById('form-add-admin')?.addEventListener('submit', async (e) 
     return
   }
 
-  // 3. Insere na tabela administrador com fone
   const { error: errAdm } = await supabase
     .from('administrador')
     .insert({ id_usuario: novoUsuario.id, situacao: 'ativo', fone: fone || null })
@@ -279,15 +255,11 @@ document.getElementById('form-add-admin')?.addEventListener('submit', async (e) 
   carregarEquipe()
 })
 
-// ── Botão sair ────────────────────────────────────────────────────────────────
-
 document.getElementById('btn-sair')?.addEventListener('click', async (e) => {
   e.preventDefault()
   await supabase.auth.signOut()
   window.location.href = '../index.html'
 })
-
-// ── Inicialização ─────────────────────────────────────────────────────────────
 
 ;(async () => {
   const sessao = await supabase.auth.getSession()
@@ -296,7 +268,6 @@ document.getElementById('btn-sair')?.addEventListener('click', async (e) => {
     return
   }
 
-  // Busca usuario (sem telefone — coluna não existe em usuario)
   const { data: u } = await supabase
     .from('usuario')
     .select('id, nome, email')
@@ -308,7 +279,6 @@ document.getElementById('btn-sair')?.addEventListener('click', async (e) => {
   const isAdm = await ehAdministrador(u.id)
   if (!isAdm) { window.location.href = 'entrar.html'; return }
 
-  // Busca fone do administrador
   const { data: admDados } = await supabase
     .from('administrador')
     .select('fone')
@@ -317,13 +287,11 @@ document.getElementById('btn-sair')?.addEventListener('click', async (e) => {
 
   usuarioAtual = { ...u, fone: admDados?.fone ?? '' }
 
-  // Preenche topo
   const topoNome = document.getElementById('topo-nome')
   const topoInicial = document.getElementById('topo-inicial')
   if (topoNome) topoNome.textContent = u.nome
   if (topoInicial) topoInicial.textContent = iniciais(u.nome)
 
-  // Preenche sidebar
   const sbFoto = document.getElementById('sidebar-foto')
   if (sbFoto) {
     sbFoto.innerHTML = `<span style="font-size:1.1rem;font-weight:700;color:#fff">${iniciais(u.nome)}</span>`

@@ -27,11 +27,12 @@ async function redirecionarAposLogin() {
   const paginaPorSit = {
     1: 'status-pendente.html',
     2: 'painel.html',
-    3: 'status-excluido.html',
+    3: 'status-pausado.html',
     4: 'status-suspenso.html',
-    5: 'status-recusado.html'
+    5: 'status-recusado.html',
+    6: 'status-excluido.html'
   }
-  window.location.href = paginaPorSit[emp?.id_situacao] ?? 'painel.html'
+  window.location.href = paginaPorSit[emp?.id_situacao] ?? 'status-pendente.html'
 }
 
 async function init() {

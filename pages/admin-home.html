@@ -287,23 +287,94 @@ renderSlots()
 const { data: cats } = await supabase.from('categoria_de_empreendimento').select('id, nome').order('nome')
 const catDestaque = cfg?.categorias_destaque || []
 const gradeDiv = document.getElementById('grade-categorias')
-if (cats && cats.length) {
-  gradeDiv.innerHTML = cats.map(c => `
-    <label class="cat-check-item ${catDestaque.includes(c.id) ? 'selecionada' : ''}">
-      <input type="checkbox" value="${c.id}" ${catDestaque.includes(c.id) ? 'checked' : ''}>
-      ${c.nome}
-    </label>
-  `).join('')
-  gradeDiv.querySelectorAll('input[type=checkbox]').forEach(cb => {
-    cb.addEventListener('change', () => {
-      const checked = gradeDiv.querySelectorAll('input:checked').length
-      if (checked > 6) { cb.checked = false; alert('Máximo 6 categorias em destaque.') }
-      cb.closest('label').classList.toggle('selecionada', cb.checked)
-    })
+
+function renderizarCategoria(c, selecionada) {
+  const label = document.createElement('label')
+  label.className = 'cat-check-item' + (selecionada ? ' selecionada' : '')
+  const cb = document.createElement('input')
+  cb.type = 'checkbox'
+  cb.value = c.id
+  if (selecionada) cb.checked = true
+  cb.addEventListener('change', () => {
+    const checked = gradeDiv.querySelectorAll('input:checked').length
+    if (checked > 6) { cb.checked = false; alert('Máximo 6 categorias em destaque.') }
+    label.classList.toggle('selecionada', cb.checked)
   })
+  label.appendChild(cb)
+  label.append(' ' + c.nome)
+  return label
+}
+
+if (cats && cats.length) {
+  gradeDiv.innerHTML = ''
+  cats.forEach(c => gradeDiv.appendChild(renderizarCategoria(c, catDestaque.includes(c.id))))
 } else {
   gradeDiv.innerHTML = '<p style="color:var(--muted);font-size:.85rem">Nenhuma categoria cadastrada ainda.</p>'
 }
+
+// ── "+ Nova categoria" ──────────────────────────────────────
+const novaWrap = document.createElement('div')
+novaWrap.className = 'cats-nova-wrap'
+
+const novaBtn = document.createElement('button')
+novaBtn.type = 'button'
+novaBtn.className = 'cats-nova-btn'
+novaBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nova categoria'
+
+const novaForm = document.createElement('div')
+novaForm.className = 'cats-nova-form'
+novaForm.hidden = true
+novaForm.innerHTML = `
+  <input type="text" id="nova-cat-input" placeholder="Nome da categoria" maxlength="80">
+  <button type="button" class="botao pequeno" id="nova-cat-criar">Criar</button>
+  <button type="button" class="botao ghost pequeno" id="nova-cat-cancelar">Cancelar</button>
+`
+
+novaBtn.addEventListener('click', () => {
+  novaBtn.hidden = true
+  novaForm.hidden = false
+  novaForm.querySelector('#nova-cat-input').focus()
+})
+
+novaForm.querySelector('#nova-cat-cancelar').addEventListener('click', () => {
+  novaForm.hidden = false  // deixa visível só botão
+  novaForm.hidden = true
+  novaBtn.hidden = false
+  novaForm.querySelector('#nova-cat-input').value = ''
+})
+
+novaForm.querySelector('#nova-cat-criar').addEventListener('click', async () => {
+  const nome = novaForm.querySelector('#nova-cat-input').value.trim()
+  if (!nome) { alert('Digite o nome da categoria.'); return }
+
+  const criarBtn = novaForm.querySelector('#nova-cat-criar')
+  criarBtn.textContent = 'Criando…'; criarBtn.disabled = true
+
+  const { data: nova, error } = await supabase
+    .from('categoria_de_empreendimento')
+    .insert({ nome })
+    .select('id, nome')
+    .single()
+
+  criarBtn.textContent = 'Criar'; criarBtn.disabled = false
+
+  if (error) { alert('Erro ao criar: ' + error.message); return }
+
+  // Adiciona ao grid já marcada como selecionada (se couber no limite)
+  const totalSelecionadas = gradeDiv.querySelectorAll('input:checked').length
+  const marcar = totalSelecionadas < 6
+  if (!marcar) alert('Categoria criada, mas o limite de 6 destaques já foi atingido. Desmarque outra para selecioná-la.')
+  gradeDiv.appendChild(renderizarCategoria(nova, marcar))
+
+  // Limpa form
+  novaForm.querySelector('#nova-cat-input').value = ''
+  novaForm.hidden = true
+  novaBtn.hidden = false
+})
+
+novaWrap.appendChild(novaBtn)
+novaWrap.appendChild(novaForm)
+gradeDiv.parentElement.appendChild(novaWrap)
 
 // ── Salvar ──────────────────────────────────────────────────
 document.getElementById('btn-salvar').addEventListener('click', async () => {

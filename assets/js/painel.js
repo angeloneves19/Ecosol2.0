@@ -9,12 +9,67 @@ if (mnavSair) {
   })
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Gate de aprovação
+//
+// Regras de acesso por id_situacao:
+//   1 = Pendente  → permanece no painel, banner visível, ações de escrita bloqueadas
+//   2 = Ativo     → acesso total
+//   3 = Pausado   → redireciona para status-pausado.html
+//   4 = Suspenso  → redireciona para status-suspenso.html
+//   5 = Recusado  → redireciona para status-recusado.html
+//   6 = Excluído  → redireciona para status-excluido.html
+//
+// Retorna false quando redireciona (não continua init), true caso contrário.
+// ─────────────────────────────────────────────────────────────────────────────
+function aplicarGateAprovacao(sit) {
+  const redirecionamentos = {
+    3: 'status-pausado.html',
+    4: 'status-suspenso.html',
+    5: 'status-recusado.html',
+    6: 'status-excluido.html'
+  }
+
+  if (redirecionamentos[sit]) {
+    window.location.href = redirecionamentos[sit]
+    return false
+  }
+
+  if (sit === 1) {
+    // Mostra banner de análise
+    const banner = document.getElementById('banner-aprovacao')
+    if (banner) banner.removeAttribute('hidden')
+
+    // Bloqueia ações que exigem aprovação: cadastrar item e "Novo item" no mobile
+    const seletoresBloqueados = [
+      '.page-header a[href="item-form.html"]',
+      '#mnav-novo'
+    ]
+
+    for (const seletor of seletoresBloqueados) {
+      const el = document.querySelector(seletor)
+      if (!el) continue
+      el.classList.add('bloqueado')
+      el.setAttribute('aria-disabled', 'true')
+      el.setAttribute('title', 'Disponível após aprovação do cadastro')
+      el.addEventListener('click', e => e.preventDefault())
+    }
+  }
+
+  return true
+}
+
 async function init() {
   const dados = await meuEmpreendimento()
   if (!dados?.empreendimento) { window.location.href = 'cadastrar.html'; return }
 
   const { usuario: info, empreendimento: emp } = dados
 
+  // ── Gate de aprovação ─────────────────────────────────────────────────────
+  const podeExibir = aplicarGateAprovacao(emp.id_situacao)
+  if (!podeExibir) return // foi redirecionado
+
+  // ── Dados do usuário na UI ────────────────────────────────────────────────
   const nome = info.nome || info.email || 'você'
   document.getElementById('painel-saudacao').textContent = `Olá, ${nome.split(' ')[0]}!`
   document.getElementById('topo-nome').textContent = nome
@@ -23,8 +78,24 @@ async function init() {
   document.getElementById('topo-inicial').textContent = ini
   document.getElementById('sidebar-inicial').textContent = ini
 
+  if (emp?.foto_url) {
+    const imgHtml = `<img src="${emp.foto_url}" alt="${emp.nome}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
+    const sbFoto = document.getElementById('sidebar-inicial')?.parentElement
+    if (sbFoto) sbFoto.innerHTML = imgHtml
+    const topoAv = document.getElementById('topo-inicial')?.parentElement
+    if (topoAv) topoAv.innerHTML = imgHtml
+  }
+
   ligarBotaoSair()
 
+  // ── Sidebar: status ───────────────────────────────────────────────────────
+  const statusEmp = { 1: 'Pendente', 2: 'Ativo', 3: 'Pausado', 4: 'Suspenso', 5: 'Recusado', 6: 'Excluído' }[emp.id_situacao] || '—'
+  document.getElementById('sidebar-status-label').textContent = statusEmp
+  if (emp.id_situacao !== 2) {
+    document.getElementById('sidebar-status-dot').style.background = 'var(--warn)'
+  }
+
+  // ── Stats e conteúdo ──────────────────────────────────────────────────────
   if (emp) {
     const [{ count: total }, { count: disp }, { count: pend }, { count: usuarios }] = await Promise.all([
       supabase.from('item').select('*', { count: 'exact', head: true }).eq('id_empreendimento', emp.id),
@@ -49,7 +120,7 @@ async function init() {
     if (itens && itens.length) {
       grid.innerHTML = itens.map(it => {
         const sit = { 1: 'warn', 2: 'ok', 3: 'dead', 4: 'off', 5: 'bad' }[it.id_situacao] || 'off'
-        const sitNome = { 1: 'Pendente', 2: 'Disponível', 3: 'Excluído', 4: 'Suspenso', 5: 'Recusado' }[it.id_situacao] || '—'
+        const sitNome = { 1: 'Pendente', 2: 'Disponível', 3: 'Indisponível', 4: 'Suspenso', 5: 'Recusado' }[it.id_situacao] || '—'
         const fotos = (it.foto_item || []).sort((a, b) => a.seq - b.seq)
         const fotoUrl = fotos[0]?.url_imagem
         const fotoHtml = fotoUrl
@@ -68,10 +139,6 @@ async function init() {
     } else {
       grid.innerHTML = '<div class="vazio"><p>Nenhum item ainda.</p></div>'
     }
-
-    const statusEmp = { 1: 'Pendente', 2: 'Ativo', 3: 'Excluído', 4: 'Suspenso', 5: 'Recusado' }[emp.id_situacao] || '—'
-    document.getElementById('sidebar-status-label').textContent = statusEmp
-    if (emp.id_situacao !== 2) document.getElementById('sidebar-status-dot').style.background = 'var(--warn)'
 
     const bars = document.getElementById('chart-bars')
     if (bars) {

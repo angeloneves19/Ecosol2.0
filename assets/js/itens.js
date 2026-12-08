@@ -26,14 +26,19 @@ function renderTabela(itens) {
     return
   }
 
-  const sitMap = { 1: ['warn', 'Pendente'], 2: ['ok', 'Disponível'], 3: ['dead', 'Excluído'], 4: ['off', 'Suspenso'], 5: ['bad', 'Recusado'] }
+  const sitMap = { 1: ['warn', 'Pendente'], 2: ['ok', 'Disponível'], 3: ['dead', 'Indisponível'], 4: ['off', 'Suspenso'], 5: ['bad', 'Recusado'] }
 
   tbody.innerHTML = filtrados.map(it => {
     const [cls, label] = sitMap[it.id_situacao] || ['off', '—']
+    const fotos = (it.foto_item || []).sort((a, b) => a.seq - b.seq)
+    const fotoUrl = fotos[0]?.url_imagem
     return `<tr>
       <td>
-        <div style="width:36px;height:36px;background:var(--surface2);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--muted)">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <div style="width:36px;height:36px;background:var(--surface2);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted)">
+          ${fotoUrl
+            ? `<img src="${fotoUrl}" alt="${it.nome}" style="width:100%;height:100%;object-fit:cover">`
+            : `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`
+          }
         </div>
       </td>
       <td><strong>${it.nome}</strong></td>
@@ -67,7 +72,7 @@ async function init() {
   if (empData) {
     const { data: itens } = await supabase
       .from('item')
-      .select('id, nome, id_situacao, criado_em, tipo_de_item(nome)')
+      .select('id, nome, id_situacao, criado_em, tipo_de_item(nome), foto_item(url_imagem, seq)')
       .eq('id_empreendimento', empData.id)
       .order('criado_em', { ascending: false })
 

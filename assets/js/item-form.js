@@ -12,12 +12,10 @@ if (mnavSair) {
 let tipos = []
 let naturezaSelecionada = null
 
-// Estado das fotos
-let fotosExistentes = []  // { id, url_imagem, seq } — carregadas do BD
-let fotosNovas      = []  // { file: File, preview: objectURL }
-let fotosRemover    = []  // ids de foto_item a deletar
+let fotosExistentes = []
+let fotosNovas      = []
+let fotosRemover    = []
 
-// ── Notificações inline ───────────────────────────────────────
 function mostrarMensagem(msg, tipo = 'erro', persistente = false) {
   const el = document.getElementById('msg-topo')
   if (!el) return
@@ -28,7 +26,6 @@ function mostrarMensagem(msg, tipo = 'erro', persistente = false) {
   if (!persistente) setTimeout(() => { el.style.display = 'none' }, 5000)
 }
 
-// ── Fotos ─────────────────────────────────────────────────────
 function renderFotos() {
   const galeria = document.getElementById('fotos-galeria')
   galeria.innerHTML = ''
@@ -37,7 +34,6 @@ function renderFotos() {
   const total = totalExistentes + fotosNovas.length
   if (!total) return
 
-  // Fotos já salvas no BD
   fotosExistentes.forEach((f, i) => {
     const div = document.createElement('div')
     div.className = 'foto-mini'
@@ -54,7 +50,6 @@ function renderFotos() {
     galeria.appendChild(div)
   })
 
-  // Novas fotos (ainda não enviadas)
   fotosNovas.forEach((f, i) => {
     const eCapa = totalExistentes === 0 && i === 0
     const div = document.createElement('div')
@@ -88,7 +83,6 @@ function adicionarArquivos(files) {
   renderFotos()
 }
 
-// ── Tipos ─────────────────────────────────────────────────────
 function renderTipos(idNatureza, tiposPreSelecionados = []) {
   const grid = document.getElementById('tipos-grid')
   grid.innerHTML = ''
@@ -138,7 +132,6 @@ async function sincronizarTipos(idItem, tiposIds) {
 }
 
 async function sincronizarFotos(idItem, empId) {
-  // 1) Remove fotos marcadas para exclusão
   for (const idFoto of fotosRemover) {
     const { data: fotoRow } = await supabase
       .from('foto_item').select('url_imagem').eq('id', idFoto).single()
@@ -153,12 +146,10 @@ async function sincronizarFotos(idItem, empId) {
     await supabase.from('foto_item').delete().eq('id', idFoto)
   }
 
-  // 2) Próximo seq a partir das existentes
   const seqBase = fotosExistentes.length
     ? Math.max(...fotosExistentes.map(f => f.seq)) + 1
     : 1
 
-  // 3) Upload das novas fotos e inserção na foto_item
   for (let i = 0; i < fotosNovas.length; i++) {
     const { file } = fotosNovas[i]
     const rawExt = file.name.split('.').pop().toLowerCase()
@@ -172,7 +163,6 @@ async function sincronizarFotos(idItem, empId) {
   }
 }
 
-// ── Init ─────────────────────────────────────────────────────
 async function init() {
   const dados = await meuEmpreendimento()
   if (!dados?.empreendimento) { window.location.href = 'cadastrar.html'; return }
@@ -194,7 +184,14 @@ async function init() {
   document.getElementById('sidebar-inicial').textContent = ini
   ligarBotaoSair()
 
-  // Carrega tipos disponíveis
+  if (empDados?.foto_url) {
+    const imgHtml = `<img src="${empDados.foto_url}" alt="${empDados.nome}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
+    const sbFoto = document.getElementById('sidebar-inicial')?.parentElement
+    if (sbFoto) sbFoto.innerHTML = imgHtml
+    const topoAv = document.getElementById('topo-inicial')?.parentElement
+    if (topoAv) topoAv.innerHTML = imgHtml
+  }
+
   const { data: tiposData } = await supabase
     .from('tipo_de_item').select('id, nome, id_natureza').order('id')
   tipos = tiposData || []
@@ -227,13 +224,11 @@ async function init() {
     document.getElementById('item-preco').value = item.preco_atual || ''
     document.getElementById('item-unidade').value = item.unidade || ''
 
-    // Carrega fotos existentes via foto_item
     const { data: fotosDB } = await supabase
       .from('foto_item').select('id, url_imagem, seq').eq('id_item', itemId).order('seq')
     fotosExistentes = fotosDB || []
     renderFotos()
 
-    // Carrega tipos vinculados
     const { data: itemTipos } = await supabase
       .from('item_tipo_de_item').select('id_tipo_de_item').eq('id_item', itemId)
     const tiposExistentes = (itemTipos || []).map(r => r.id_tipo_de_item)
@@ -247,7 +242,6 @@ async function init() {
     }
   }
 
-  // ── Área de upload ───────────────────────────────────────────
   const uploadArea = document.getElementById('upload-area')
   const inputFoto  = document.getElementById('input-foto')
 
@@ -265,7 +259,6 @@ async function init() {
     e.target.value = ''
   })
 
-  // ── Salvar ───────────────────────────────────────────────────
   document.getElementById('btn-salvar').addEventListener('click', async () => {
     const btn = document.getElementById('btn-salvar')
     const nomeVal = document.getElementById('item-nome').value.trim()
@@ -307,7 +300,7 @@ async function init() {
       const { error } = await supabase.from('item').update(payload).eq('id', itemId)
       err = error
     } else {
-      payload.id_situacao = 2  // aprovado automaticamente ao cadastrar
+      payload.id_situacao = 2
       const { data: novoItem, error } = await supabase.from('item').insert(payload).select('id').single()
       err = error
       if (!err) idItemSalvo = novoItem.id

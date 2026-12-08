@@ -91,7 +91,18 @@
 
   
   <main class="app-content">
-    
+
+    <!-- Banner: visível só quando situação = Pendente (id_situacao = 1) -->
+    <div id="banner-aprovacao" class="banner-aprovacao" hidden>
+      <div class="banner-aprovacao-inner">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <div class="banner-aprovacao-texto">
+          <strong>Cadastro em análise</strong>
+          <span>Seu empreendimento está aguardando aprovação. Cadastrar e editar itens ficará disponível assim que o administrador liberar o acesso.</span>
+        </div>
+      </div>
+    </div>
+
     <div class="page-header">
       <div class="page-header-left">
         <h1 id="painel-saudacao">Olá!</h1>

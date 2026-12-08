@@ -9,7 +9,6 @@ if (mnavSair) {
   })
 }
 
-// ── ViaCEP ──────────────────────────────────────────────────
 function formatarCep(valor) {
   return valor.replace(/\D/g, '').replace(/^(\d{5})(\d)/, '$1-$2').slice(0, 9)
 }
@@ -36,7 +35,6 @@ document.getElementById('emp-cep').addEventListener('blur', e => {
   buscarCep(e.target.value)
 })
 
-// ── Init ─────────────────────────────────────────────────────
 async function init() {
   const dados = await meuEmpreendimento()
   if (!dados?.empreendimento) {
@@ -55,6 +53,14 @@ async function init() {
   document.getElementById('campo-nome').value = info?.nome || ''
   document.getElementById('campo-email').value = info?.email || ''
   ligarBotaoSair()
+
+  if (emp?.foto_url) {
+    const imgHtml = `<img src="${emp.foto_url}" alt="${emp.nome}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
+    const sbFoto = document.getElementById('sidebar-inicial')?.parentElement
+    if (sbFoto) sbFoto.innerHTML = imgHtml
+    const topoAv = document.getElementById('topo-inicial')?.parentElement
+    if (topoAv) topoAv.innerHTML = imgHtml
+  }
 
   const { data: cats } = await supabase.from('categoria_de_empreendimento').select('id, nome').order('nome')
   const sel = document.getElementById('emp-categoria')
@@ -77,7 +83,6 @@ async function init() {
     }
   }
 
-  // ── Carrega endereço da tabela endereco ──────────────────
   if (empId) {
     const { data: end } = await supabase
       .from('endereco')
@@ -136,7 +141,6 @@ async function init() {
         return
       }
 
-      // ── Salva endereço na tabela endereco ──────────────
       const cep         = document.getElementById('emp-cep').value.replace(/\D/g, '') || null
       const rua         = document.getElementById('emp-rua').value.trim() || null
       const numero      = document.getElementById('emp-numero').value.trim() || null
@@ -175,6 +179,13 @@ async function init() {
     btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Salvar alterações'
   })
 }
+
+document.getElementById('btn-excluir-conta')?.addEventListener('click', () => {
+  const msgDiv = document.getElementById('msg-topo')
+  msgDiv.innerHTML = '<div class="aviso warn">Para solicitar a exclusão da sua conta, entre em contato com a administração da plataforma.</div>'
+  msgDiv.style.display = 'block'
+  msgDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+})
 
 init()
 

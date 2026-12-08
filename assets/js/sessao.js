@@ -3,9 +3,10 @@ import { supabase } from './supabase.js'
 export const SITUACOES = {
   1: { nome: 'Pendente',  classe: 'sit-pendente',  pagina: 'status-pendente.html'  },
   2: { nome: 'Ativo',     classe: 'sit-ativo',     pagina: 'painel.html'            },
-  3: { nome: 'Excluído',  classe: 'sit-excluido',  pagina: 'status-excluido.html'  },
+  3: { nome: 'Pausado',   classe: 'sit-suspenso',  pagina: 'status-pausado.html'   },
   4: { nome: 'Suspenso',  classe: 'sit-suspenso',  pagina: 'status-suspenso.html'  },
-  5: { nome: 'Recusado',  classe: 'sit-recusado',  pagina: 'status-recusado.html'  }
+  5: { nome: 'Recusado',  classe: 'sit-recusado',  pagina: 'status-recusado.html'  },
+  6: { nome: 'Excluído',  classe: 'sit-excluido',  pagina: 'status-excluido.html'  }
 }
 
 export async function sessaoAtual() {

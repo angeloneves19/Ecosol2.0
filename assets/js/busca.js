@@ -5,23 +5,49 @@ const contador = document.querySelector('[role="status"]')
 const form = document.querySelector('.formulario-filtros')
 const selectOrdem = document.querySelector('[name="ordem"]')
 
-// Substituir conteúdo estático imediatamente
 grade.innerHTML = '<p class="apagado" style="padding:2rem">Carregando...</p>'
 
 const BAIRROS = {
+  'Viamão':          { lat: -30.0808, lng: -51.0219 },
   'Centro':          { lat: -30.0809, lng: -51.0219 },
   'Estalagem':       { lat: -30.0960, lng: -51.0130 },
   'Santa Isabel':    { lat: -30.0631, lng: -51.0580 },
   'Águas Claras':    { lat: -30.1200, lng: -51.0300 },
   'Passo do Vigário':{ lat: -30.0700, lng: -51.0800 },
-  'Espigão':         { lat: -30.0500, lng: -51.0100 },
+  'Espigão':         { lat: -30.1030, lng: -50.9970 },
   'Itapuã':          { lat: -30.1500, lng: -51.0700 }
 }
 
+// Declarações globais — DEVEM vir antes de qualquer IIFE que as use
 const POR_PAGINA = 12
+let params = new URLSearchParams(location.search)
 let minhaLocalizacao = null
 let itensFiltrados = []
-const params = new URLSearchParams(location.search)
+
+// Lê coords do sessionStorage quando home.js fez geo e navegou com ?raio=5
+// (evita pedir permissão duas vezes ao navegador)
+function lerGeoSessionStorage() {
+  if (!params.get('raio') || params.get('ref')) return
+  try {
+    const lat = sessionStorage.getItem('geo_lat')
+    const lng = sessionStorage.getItem('geo_lng')
+    if (lat && lng) {
+      minhaLocalizacao = { lat: parseFloat(lat), lng: parseFloat(lng) }
+      sessionStorage.removeItem('geo_lat')
+      sessionStorage.removeItem('geo_lng')
+    }
+  } catch (_) {}
+}
+lerGeoSessionStorage()
+
+// Re-filtra sem reload quando home.js usa pushState
+function recarregar() {
+  params = new URLSearchParams(location.search)
+  lerGeoSessionStorage()
+  carregar()
+}
+window.addEventListener('filtros:change', recarregar)
+window.addEventListener('popstate', recarregar)
 
 const texturas = ['textura1', 'textura2', 'textura3', 'textura4', 'textura0']
 const cores    = ['#2E7D5B', '#8A3F7C', '#1F6F8B', '#B0771A', '#27337A']
@@ -33,7 +59,7 @@ function escapar(texto) {
 }
 
 function normalizar(texto) {
-  return (texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  return (texto || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ')
 }
 
 function haversine(lat1, lng1, lat2, lng2) {
@@ -127,9 +153,20 @@ function filtrar(itens, f) {
     const emp = item.empreendimento
     const end = (emp?.endereco || []).find(e => e.visivel) || emp?.endereco?.[0]
     const testes = []
-    if (temValor(f.nome)) testes.push(normalizar(item.nome).includes(f.nome))
+    if (temValor(f.nome)) {
+      const palavras = f.nome.split(/\s+/).filter(Boolean)
+      const haystack = [
+        normalizar(item.nome),
+        normalizar(item.descricao || ''),
+        ...(item.tipos || []).map(normalizar),
+        normalizar(emp?.nome || ''),
+        normalizar(emp?.nome_fantasia || '')
+      ].join(' ')
+      testes.push(palavras.every(p => haystack.includes(p)))
+    }
     if (temValor(f.desc)) testes.push(normalizar(item.descricao || '').includes(f.desc))
-    if (temValor(f.natureza)) testes.push(normalizar(item.natureza_de_item?.nome || '') === f.natureza)
+    // startsWith para cobrir singular ("produto") e plural ("produtos") que o DB pode retornar
+    if (temValor(f.natureza)) testes.push(normalizar(item.natureza_de_item?.nome || '').startsWith(f.natureza))
     if (temValor(f.tipoProduto)) testes.push((item.tipos || []).some(t => normalizar(t) === f.tipoProduto))
     if (temValor(f.tipoServico)) testes.push((item.tipos || []).some(t => normalizar(t) === f.tipoServico))
     if (f.precoMin !== null && item.preco_atual_visivel) testes.push(Number(item.preco_atual) >= f.precoMin)
@@ -159,7 +196,22 @@ function filtrar(itens, f) {
     if (temValor(f.uf))     testes.push(normalizar(end?.uf     || '') === f.uf)
     if (f.raio) {
       const origem = minhaLocalizacao || BAIRROS[f.ref] || null
-      if (origem && end?.latitude) testes.push(haversine(origem.lat, origem.lng, end.latitude, end.longitude) <= f.raio)
+      if (origem) {
+        if (end?.latitude) {
+          // Tem coordenadas: filtra por distância exata
+          testes.push(haversine(origem.lat, origem.lng, end.latitude, end.longitude) <= f.raio)
+        } else {
+          // Sem coordenadas: tenta estimar pelo bairro cadastrado
+          const bairroCoords = end?.bairro ? BAIRROS[end.bairro] : null
+          if (bairroCoords) {
+            testes.push(haversine(origem.lat, origem.lng, bairroCoords.lat, bairroCoords.lng) <= f.raio)
+          } else {
+            // Fallback: inclui qualquer item de Viamão (município inteiro)
+            const cidadeItem = normalizar(end?.cidade || '')
+            testes.push(!cidadeItem || cidadeItem.includes('viamao'))
+          }
+        }
+      }
     }
     if (!testes.length) return true
     return f.modo === 'OU' ? testes.some(Boolean) : testes.every(Boolean)
@@ -179,11 +231,11 @@ function ordenar(itens) {
 async function carregar() {
   grade.innerHTML = '<p class="apagado" style="padding:2rem">Carregando...</p>'
 
-  // Busca itens aprovados com empreendimento ativo
   const { data: itensData, error: erroItens } = await supabase
     .from('item')
     .select(`
       id, nome, descricao, preco_atual, preco_atual_visivel, id_situacao,
+      natureza_de_item!id_natureza(nome),
       empreendimento(
         id, nome, email, email_visivel, id_situacao,
         telefone1, telefone1_visivel, telefone2, telefone3,
@@ -203,7 +255,6 @@ async function carregar() {
     return
   }
 
-  // Busca tipos separadamente para evitar falha no join composto
   const idsItens = (itensData || []).map(i => i.id)
   let tiposPorItem = {}
   let naturezaPorItem = {}
@@ -242,7 +293,10 @@ async function carregar() {
     .map(item => ({
       ...item,
       tipos: tiposPorItem[item.id] || [],
-      natureza_de_item: naturezaPorItem[item.id] ? { nome: naturezaPorItem[item.id] } : null,
+      // junction table tem prioridade; fallback: FK direta item.id_natureza (itens sem item_tipo_de_item)
+      natureza_de_item: naturezaPorItem[item.id]
+        ? { nome: naturezaPorItem[item.id] }
+        : (item.natureza_de_item || null),
       foto_item: (fotosPorItem[item.id] || []).sort((a, b) => a.seq - b.seq)
     }))
 
@@ -272,7 +326,6 @@ function mostrar(pagina) {
 
   grade.innerHTML = fatia.map(cartao).join('')
 
-  // Atualiza ou remove o botão "Ver mais"
   let btn = document.getElementById('btn-ver-mais')
   if (itensFiltrados.length > ate) {
     const restam = itensFiltrados.length - ate
