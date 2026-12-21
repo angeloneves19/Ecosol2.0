@@ -3,8 +3,8 @@ import { escapar, urlSegura } from './util.js'
 
 ;(function interceptarRecuperacao() {
   const hash = new URLSearchParams(window.location.hash.slice(1))
-  if (hash.get('type') === 'recovery' && hash.get('access_token')) {
-    window.location.replace('pages/redefinir-senha.html?recovery=1')
+  if ((hash.get('type') === 'recovery' && hash.get('access_token')) || hash.get('error_code') === 'otp_expired') {
+    window.location.replace('pages/redefinir-senha.html' + window.location.hash)
   }
 })()
 
@@ -39,17 +39,6 @@ import { escapar, urlSegura } from './util.js'
   const imagens = Array.isArray(cfg.hero_imagens) && cfg.hero_imagens.length
     ? cfg.hero_imagens
     : cfg.hero_imagem ? [cfg.hero_imagem] : []
-
-  // ── Carrega categorias em destaque (usadas no dropdown Categorias do hero) ─
-  let catsDest = []
-  if (cfg.categorias_destaque && cfg.categorias_destaque.length) {
-    const { data } = await supabase
-      .from('categoria_de_empreendimento')
-      .select('id, nome')
-      .in('id', cfg.categorias_destaque)
-      .order('nome')
-    catsDest = data || []
-  }
 
   // ── Carrossel ──────────────────────────────────────────────────────────────
   if (imagens.length) {
@@ -93,229 +82,52 @@ import { escapar, urlSegura } from './util.js'
     }
   }
 
-  // ── Tags do hero: active states + dropdowns ───────────────────────────────
-  const urlParams  = new URLSearchParams(location.search)
-  const natureza   = urlParams.get('natureza') || ''
-  const catAtiva   = urlParams.get('empCategoria') || ''
-  const bairroAtiv = urlParams.get('bairro') || ''
-
-  const tagProd = document.getElementById('tag-produtos')
-  const tagServ = document.getElementById('tag-servicos')
-  const tagCats = document.getElementById('tag-categorias')
-  const tagLoc  = document.getElementById('tag-resultados')
-
-  const nml = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
-
-  // Helper: atualiza URL sem reload (pushState) e dispara filtros:change
-  function navFiltro(chave, valor) {
-    const p = new URLSearchParams(location.search)
-    if (p.get(chave) === valor) { p.delete(chave) } else { p.set(chave, valor) }
-    history.pushState(null, '', location.pathname + (p.toString() ? '?' + p : ''))
-    // Atualiza active state das tags hero
-    const nat = p.get('natureza') || ''
-    tagProd.classList.toggle('ativa', nat === 'produto')
-    tagServ.classList.toggle('ativa', nat === 'servico')
-    // Busca re-filtra sem reload
-    window.dispatchEvent(new CustomEvent('filtros:change'))
-  }
-
-  // ── Produtos / Serviços: toggle com active state ──────────────────────────
-  if (natureza === 'produto') tagProd.classList.add('ativa')
-  if (natureza === 'servico') tagServ.classList.add('ativa')
-
-  tagProd.addEventListener('click', e => {
-    e.stopPropagation()
-    fecharDropdowns()
-    navFiltro('natureza', 'produto')
-  })
-  tagServ.addEventListener('click', e => {
-    e.stopPropagation()
-    fecharDropdowns()
-    navFiltro('natureza', 'servico')
-  })
-
-  // ── Dropdown: lógica compartilhada ───────────────────────────────────────
-  let _aberto = null
-
-  function posicionar(el, ref) {
-    const r  = ref.getBoundingClientRect()
-    const vw = window.innerWidth
-
-    el.style.top = (r.bottom + 8) + 'px'
-
-    if (vw <= 768) {
-      // Mobile/tablet: painel de largura total com margem lateral
-      el.style.left  = '10px'
-      el.style.right = '10px'
-      el.style.width = ''
-    } else {
-      // Desktop: âncora abaixo da tag, clampa para não sair da tela à direita
-      el.style.right = ''
-      el.style.width = ''
-      const panelW = 340
-      let left = r.left
-      if (left + panelW > vw - 12) left = vw - panelW - 12
-      if (left < 12) left = 12
-      el.style.left = left + 'px'
-    }
-  }
-
-  function abrirDropdown(el, ref) {
-    if (_aberto === el) { fecharDropdowns(); return }
-    // fecha outro antes de abrir
-    if (_aberto) {
-      _aberto.classList.remove('aberto')
-      _aberto.setAttribute('hidden', '')
-      _aberto = null
-    }
-    posicionar(el, ref)
-    el.removeAttribute('hidden')
-    requestAnimationFrame(() => el.classList.add('aberto'))
-    _aberto = el
-  }
-
-  function fecharDropdowns() {
-    document.querySelectorAll('.filtro-dropdown.aberto').forEach(d => {
-      d.classList.remove('aberto')
-      setTimeout(() => { if (!d.classList.contains('aberto')) d.setAttribute('hidden', '') }, 150)
-    })
-    _aberto = null
-  }
-
-  document.addEventListener('click', e => {
-    if (!e.target.closest('.filtro-dropdown') && !e.target.closest('[data-dropdown]')) {
-      fecharDropdowns()
-    }
-  })
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharDropdowns() })
-  window.addEventListener('scroll', fecharDropdowns, { passive: true })
-
-  // ── Dropdown Categorias ───────────────────────────────────────────────────
-  const dCats      = document.getElementById('dropdown-cats')
-  const dCatsLista = document.getElementById('dropdown-cats-lista')
-
-  if (dCats && dCatsLista) {
-    tagCats.dataset.dropdown = 'cats'
-    if (catAtiva) tagCats.classList.add('ativa')
-
-    // Usa só as categorias em destaque (máx 6, escolhidas pelo admin)
-    if (catsDest.length) {
-      dCatsLista.innerHTML = catsDest.map(c => {
-        const ok   = nml(catAtiva) === nml(c.nome)
-        const href = (() => {
-          const p = new URLSearchParams(location.search)
-          if (ok) { p.delete('empCategoria') } else { p.set('empCategoria', c.nome) }
-          return 'index.html' + (p.toString() ? '?' + p : '')
-        })()
-        return `<a class="filtro-dropdown-chip${ok ? ' ativa' : ''}" href="${escapar(href)}">${escapar(c.nome)}${ok ? ' ×' : ''}</a>`
-      }).join('')
-    } else {
-      dCatsLista.innerHTML = '<span style="color:var(--muted);font-size:.82rem">Nenhuma categoria em destaque.</span>'
-    }
-
-    tagCats.addEventListener('click', e => { e.stopPropagation(); abrirDropdown(dCats, tagCats) })
-
-    // Intercepta cliques nos chips — usa pushState em vez de navegar
-    dCatsLista.addEventListener('click', e => {
-      const chip = e.target.closest('a.filtro-dropdown-chip')
-      if (!chip) return
-      e.preventDefault()
-      const destUrl = new URL(chip.href)
-      history.pushState(null, '', destUrl.pathname + destUrl.search)
-      fecharDropdowns()
-      const catNova = new URLSearchParams(location.search).get('empCategoria') || ''
-      tagCats.classList.toggle('ativa', !!catNova)
-      // Recalcula estado visual de cada chip
-      dCatsLista.querySelectorAll('a.filtro-dropdown-chip').forEach(c => {
-        const nome = c.textContent.replace(/ ×$/, '').trim()
-        const ok = nml(catNova) === nml(nome)
-        c.classList.toggle('ativa', ok)
-        c.textContent = ok ? nome + ' ×' : nome
-        const pp = new URLSearchParams(location.search)
-        if (ok) { pp.delete('empCategoria') } else { pp.set('empCategoria', nome) }
-        c.href = location.pathname + (pp.toString() ? '?' + pp : '')
-      })
-      window.dispatchEvent(new CustomEvent('filtros:change'))
-    })
-  }
-
-  // ── Dropdown Localização ──────────────────────────────────────────────────
-  const dLoc      = document.getElementById('dropdown-loc')
-  const dLocLista = document.getElementById('dropdown-loc-lista')
-
-  if (dLoc && dLocLista) {
-    tagLoc.dataset.dropdown = 'loc'
-    if (bairroAtiv) tagLoc.classList.add('ativa')
-
-    const BAIRROS = ['Viamão', 'Centro', 'Estalagem', 'Santa Isabel', 'Águas Claras', 'Passo do Vigário', 'Espigão', 'Itapuã']
-
-    dLocLista.innerHTML = BAIRROS.map(b => {
-      const ok   = nml(bairroAtiv) === nml(b)
-      const href = (() => {
-        const p = new URLSearchParams(location.search)
-        if (ok) { p.delete('bairro') } else { p.set('bairro', b) }
-        return 'index.html' + (p.toString() ? '?' + p : '')
-      })()
-      return `<a class="filtro-dropdown-chip${ok ? ' ativa' : ''}" href="${escapar(href)}">${escapar(b)}${ok ? ' ×' : ''}</a>`
-    }).join('')
-
-    // Intercepta cliques nos chips de bairro — usa pushState
-    dLocLista.addEventListener('click', e => {
-      const chip = e.target.closest('a.filtro-dropdown-chip:not(.filtro-dropdown-geo)')
-      if (!chip) return
-      e.preventDefault()
-      const destUrl = new URL(chip.href)
-      history.pushState(null, '', destUrl.pathname + destUrl.search)
-      fecharDropdowns()
-      const bairroNovo = new URLSearchParams(location.search).get('bairro') || ''
-      tagLoc.classList.toggle('ativa', !!bairroNovo)
-      dLocLista.querySelectorAll('a.filtro-dropdown-chip:not(.filtro-dropdown-geo)').forEach(c => {
-        const nome = c.textContent.replace(/ ×$/, '').trim()
-        const ok = nml(bairroNovo) === nml(nome)
-        c.classList.toggle('ativa', ok)
-        c.textContent = ok ? nome + ' ×' : nome
-        const pp = new URLSearchParams(location.search)
-        if (ok) { pp.delete('bairro') } else { pp.set('bairro', nome) }
-        c.href = location.pathname + (pp.toString() ? '?' + pp : '')
-      })
-      window.dispatchEvent(new CustomEvent('filtros:change'))
-    })
-
-    // Botão de geolocalização — salva coords e usa pushState (sem reload)
-    if (navigator.geolocation) {
-      const btnGeo = document.createElement('a')
-      btnGeo.className = 'filtro-dropdown-chip filtro-dropdown-geo'
-      btnGeo.href = '#'
-      btnGeo.textContent = '📍 Minha localização'
-      btnGeo.addEventListener('click', e => {
-        e.preventDefault()
-        btnGeo.textContent = 'Localizando…'
-        navigator.geolocation.getCurrentPosition(
-          pos => {
-            try {
-              sessionStorage.setItem('geo_lat', pos.coords.latitude)
-              sessionStorage.setItem('geo_lng', pos.coords.longitude)
-            } catch (_) {}
-            const p = new URLSearchParams(location.search)
-            p.set('raio', '5')
-            p.delete('bairro')
-            history.pushState(null, '', location.pathname + '?' + p.toString())
-            fecharDropdowns()
-            tagLoc.classList.remove('ativa')
-            btnGeo.textContent = '📍 Minha localização'
-            window.dispatchEvent(new CustomEvent('filtros:change'))
-          },
-          () => { btnGeo.textContent = '📍 Minha localização' },
-          { timeout: 8000, maximumAge: 60000 }
-        )
-      })
-      dLocLista.appendChild(btnGeo)
-    }
-
-    tagLoc.addEventListener('click', e => { e.stopPropagation(); abrirDropdown(dLoc, tagLoc) })
-  }
-
 })()
+
+// ── Produtos / Serviços (fora do bloco de config: funcionam mesmo sem config_home) ──
+// ── Tags do hero: Produtos e Serviços (active state) ───────────────────────────────
+const urlParams  = new URLSearchParams(location.search)
+const natureza   = urlParams.get('natureza') || ''
+
+const tagProd = document.getElementById('tag-produtos')
+const tagServ = document.getElementById('tag-servicos')
+
+// Estado dos botões Produtos/Serviços para leitor de tela (aria-pressed acompanha a classe 'ativa')
+;[tagProd, tagServ].forEach(t => {
+  const sync = () => t.setAttribute('aria-pressed', String(t.classList.contains('ativa')))
+  sync()
+  new MutationObserver(sync).observe(t, { attributes: true, attributeFilter: ['class'] })
+})
+
+const nml = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+
+// Helper: atualiza URL sem reload (pushState) e dispara filtros:change
+function navFiltro(chave, valor) {
+  const p = new URLSearchParams(location.search)
+  if (p.get(chave) === valor) { p.delete(chave) } else { p.set(chave, valor) }
+  p.delete('tipoProduto'); p.delete('tipoServico')
+  history.pushState(null, '', location.pathname + (p.toString() ? '?' + p : ''))
+  // Atualiza active state das tags hero
+  const nat = p.get('natureza') || ''
+  tagProd.classList.toggle('ativa', nat === 'produto')
+  tagServ.classList.toggle('ativa', nat === 'servico')
+  // Busca re-filtra sem reload
+  window.dispatchEvent(new CustomEvent('filtros:change'))
+}
+
+// ── Produtos / Serviços: toggle com active state ──────────────────────────
+if (natureza === 'produto') tagProd.classList.add('ativa')
+if (natureza === 'servico') tagServ.classList.add('ativa')
+
+tagProd.addEventListener('click', e => {
+  e.stopPropagation()
+  navFiltro('natureza', 'produto')
+})
+tagServ.addEventListener('click', e => {
+  e.stopPropagation()
+  navFiltro('natureza', 'servico')
+})
+
 
 function buscarDaHome() {
   const q = document.getElementById('hero-busca-input').value.trim()
@@ -353,11 +165,18 @@ async function _carregarCache() {
   if (_cacheAC) return _cacheAC
   try {
     const { data } = await supabase
-      .from('item')
-      .select('id, nome, preco_atual, preco_atual_visivel, unidade, empreendimento(nome)')
+      .from('item_publico')
+      .select('id, id_empreendimento, nome, preco_atual, preco_atual_visivel, unidade')
       .eq('id_situacao', 2)
       .limit(300)
-    _cacheAC = data || []
+    const lista = data || []
+    const ids = [...new Set(lista.map(i => i.id_empreendimento))]
+    const nomes = {}
+    if (ids.length) {
+      const { data: emps } = await supabase.from('empreendimento_publico').select('id, nome').in('id', ids.slice(0, 300))
+      for (const e of (emps || [])) nomes[e.id] = e.nome
+    }
+    _cacheAC = lista.map(i => ({ ...i, empreendimento: { nome: nomes[i.id_empreendimento] || '' } }))
   } catch (_) {
     _cacheAC = []
   }
@@ -387,18 +206,20 @@ function _renderAC(itens) {
   if (!itens.length) { _fecharAC(); return }
   _divAC.innerHTML = itens.map(function(it, i) {
     const preco = (it.preco_atual_visivel && it.preco_atual)
-      ? 'R ' + Number(it.preco_atual).toLocaleString('pt-BR', { minimumFractionDigits: 2 })
+      ? 'R$ ' + Number(it.preco_atual).toLocaleString('pt-BR', { minimumFractionDigits: 2 })
       : ''
     const emp = it.empreendimento ? it.empreendimento.nome : ''
-    return '<div class="busca-sugestao" data-id="' + it.id + '" data-i="' + i + '">'
+    return '<div class="busca-sugestao" data-id="' + Number(it.id) + '" data-i="' + i + '">'
       + '<div class="busca-sug-info">'
-      + '<div class="busca-sug-nome">' + it.nome + '</div>'
-      + (emp ? '<div class="busca-sug-emp">' + emp + '</div>' : '')
+      + '<div class="busca-sug-nome">' + escapar(it.nome) + '</div>'
+      + (emp ? '<div class="busca-sug-emp">' + escapar(emp) + '</div>' : '')
       + '</div>'
       + (preco ? '<span class="busca-sug-preco">' + preco + '</span>' : '')
       + '</div>'
   }).join('')
   _divAC.classList.add('aberto')
+  // Se a lista passa do pé da tela, rola a página só o necessário para ela aparecer inteira
+  try { _divAC.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) } catch (e) { /* navegador antigo */ }
   _divAC.querySelectorAll('.busca-sugestao').forEach(function(el) {
     el.addEventListener('click', function() { _irItem(this.dataset.id) })
     el.addEventListener('mouseenter', function() {

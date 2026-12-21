@@ -101,7 +101,7 @@ async function init() {
     const [{ count: total }, { count: disp }, { count: pend }, { count: usuarios }] = await Promise.all([
       supabase.from('item').select('*', { count: 'exact', head: true }).eq('id_empreendimento', emp.id),
       supabase.from('item').select('*', { count: 'exact', head: true }).eq('id_empreendimento', emp.id).eq('id_situacao', 2),
-      supabase.from('item').select('*', { count: 'exact', head: true }).eq('id_empreendimento', emp.id).eq('id_situacao', 1),
+      supabase.from('item').select('*', { count: 'exact', head: true }).eq('id_empreendimento', emp.id).eq('id_situacao', 3),
       supabase.from('usuario_empreendimento').select('*', { count: 'exact', head: true }).eq('id_empreendimento', emp.id)
     ])
 
@@ -121,7 +121,7 @@ async function init() {
     if (itens && itens.length) {
       grid.innerHTML = itens.map(it => {
         const sit = { 1: 'warn', 2: 'ok', 3: 'dead', 4: 'off', 5: 'bad' }[it.id_situacao] || 'off'
-        const sitNome = { 1: 'Pendente', 2: 'Disponível', 3: 'Indisponível', 4: 'Suspenso', 5: 'Recusado' }[it.id_situacao] || '—'
+        const sitNome = { 1: 'Pendente', 2: 'Disponível', 3: 'Indisponível', 4: 'Suspenso', 5: 'Recusado', 6: 'Descontinuado' }[it.id_situacao] || '—'
         const fotos = (it.foto_item || []).sort((a, b) => a.seq - b.seq)
         const fotoUrl = fotos[0]?.url_imagem
         const fotoHtml = fotoUrl
@@ -148,7 +148,7 @@ async function init() {
       const outrosVal = Math.max(0, (total ?? 0) - dispVal - pendVal)
       const chartData = [
         { label: 'Disponíveis', val: dispVal,   destaque: true  },
-        { label: 'Pendentes',   val: pendVal,   destaque: false },
+        { label: 'Indisponíveis', val: pendVal,   destaque: false },
         { label: 'Outros',      val: outrosVal, destaque: false }
       ]
       const maxVal = Math.max(...chartData.map(d => d.val), 1)

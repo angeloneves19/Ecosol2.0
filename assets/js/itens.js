@@ -1,5 +1,5 @@
 import { supabase } from './supabase.js'
-import { meuEmpreendimento, ligarBotaoSair } from './sessao.js'
+import { meuEmpreendimento, ligarBotaoSair, SITUACOES } from './sessao.js'
 import { escapar } from './util.js'
 
 const mnavSair = document.getElementById('mnav-sair-emp')
@@ -27,7 +27,7 @@ function renderTabela(itens) {
     return
   }
 
-  const sitMap = { 1: ['warn', 'Pendente'], 2: ['ok', 'Disponível'], 3: ['dead', 'Indisponível'], 4: ['off', 'Suspenso'], 5: ['bad', 'Recusado'] }
+  const sitMap = { 1: ['warn', 'Pendente'], 2: ['ok', 'Disponível'], 3: ['dead', 'Indisponível'], 4: ['off', 'Suspenso'], 5: ['bad', 'Recusado'], 6: ['dead', 'Descontinuado'] }
 
   tbody.innerHTML = filtrados.map(it => {
     const [cls, label] = sitMap[it.id_situacao] || ['off', '—']
@@ -43,7 +43,7 @@ function renderTabela(itens) {
         </div>
       </td>
       <td><strong>${escapar(it.nome)}</strong></td>
-      <td><span style="font-size:.82rem;color:var(--muted)">${escapar(it.tipo_de_item?.nome || '—')}</span></td>
+      <td><span style="font-size:.82rem;color:var(--muted)">${escapar((it.item_tipo_de_item || []).map(r => r.tipo_de_item?.nome).filter(Boolean).join(', ') || '—')}</span></td>
       <td><span class="badge ${cls} dot">${label}</span></td>
       <td><span style="font-size:.82rem;color:var(--muted)">${new Date(it.criado_em).toLocaleDateString('pt-BR')}</span></td>
       <td>
@@ -62,6 +62,9 @@ async function init() {
 
   const { usuario: info, empreendimento: empData } = dados
 
+  // Pausado, suspenso, recusado ou excluído: vai para a tela de status correspondente
+  if ([3, 4, 5, 6].includes(empData.id_situacao)) { window.location.href = SITUACOES[empData.id_situacao].pagina; return }
+
   const nome = info?.nome || info?.email || '?'
   document.getElementById('topo-nome').textContent = nome
   document.getElementById('sidebar-nome').textContent = nome
@@ -73,18 +76,19 @@ async function init() {
   if (empData) {
     const { data: itens } = await supabase
       .from('item')
-      .select('id, nome, id_situacao, criado_em, tipo_de_item(nome), foto_item(url_imagem, seq)')
+      .select('id, nome, id_situacao, criado_em, item_tipo_de_item(tipo_de_item(nome)), foto_item(url_imagem, seq)')
       .eq('id_empreendimento', empData.id)
       .order('criado_em', { ascending: false })
 
     todosItens = itens || []
 
-    const contagens = { 2: 0, 1: 0, 4: 0, 5: 0 }
+    const contagens = { 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }
     todosItens.forEach(it => { if (contagens[it.id_situacao] !== undefined) contagens[it.id_situacao]++ })
     document.getElementById('cnt-todos').textContent = todosItens.length
     document.getElementById('cnt-disp').textContent = contagens[2]
-    document.getElementById('cnt-pend').textContent = contagens[1]
+    document.getElementById('cnt-pend').textContent = contagens[3]
     document.getElementById('cnt-susp').textContent = contagens[4]
+    const cd = document.getElementById('cnt-desc'); if (cd) cd.textContent = contagens[6]
     document.getElementById('cnt-rec').textContent = contagens[5]
 
     renderTabela(todosItens)

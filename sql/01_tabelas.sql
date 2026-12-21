@@ -2,7 +2,7 @@
 -- TRAMA VIAMÃO — Rede Solidária Viamão
 -- IFRS Campus Viamão
 -- =============================================================================
--- ARQUIVO 1 de 4: CRIAÇÃO DE TODAS AS TABELAS
+-- ARQUIVO 1: CRIAÇÃO DE TODAS AS TABELAS
 -- Execute este arquivo PRIMEIRO, antes dos outros.
 -- =============================================================================
 
@@ -56,30 +56,38 @@ CREATE TABLE IF NOT EXISTS empreendimento (
   id                    SERIAL PRIMARY KEY,
   nome                  TEXT NOT NULL,
   descricao             TEXT,
-  email                 TEXT,
-  email_visivel         BOOLEAN DEFAULT true,
+  email                 TEXT NOT NULL DEFAULT '',
+  email_visivel         BOOLEAN NOT NULL DEFAULT true,
   id_situacao           INT NOT NULL DEFAULT 1,
-  telefone1             TEXT,
-  telefone1_visivel     BOOLEAN DEFAULT true,
-  telefone2             TEXT,
-  telefone3             TEXT,
-  whatsapp1             TEXT,
-  whatsapp1_visivel     BOOLEAN DEFAULT true,
-  cpf                   TEXT,
-  cpf_visivel           BOOLEAN DEFAULT false,
-  cnpj                  TEXT,
-  cnpj_visivel          BOOLEAN DEFAULT false,
-  nome_fantasia         TEXT,
-  nome_fantasia_visivel BOOLEAN DEFAULT true,
-  site                  TEXT,
-  site_visivel          BOOLEAN DEFAULT true,
-  facebook              TEXT,
-  facebook_visivel      BOOLEAN DEFAULT true,
-  instagram             TEXT,
-  instagram_visivel     BOOLEAN DEFAULT true,
+  telefone1             TEXT NOT NULL DEFAULT '',
+  telefone1_visivel     BOOLEAN NOT NULL DEFAULT true,
+  telefone2             TEXT NOT NULL DEFAULT '',
+  telefone2_visivel     BOOLEAN NOT NULL DEFAULT false,
+  telefone3             TEXT NOT NULL DEFAULT '',
+  telefone3_visivel     BOOLEAN NOT NULL DEFAULT false,
+  whatsapp1             TEXT NOT NULL DEFAULT '',
+  whatsapp1_visivel     BOOLEAN NOT NULL DEFAULT true,
+  whatsapp2             TEXT NOT NULL DEFAULT '',
+  whatsapp2_visivel     BOOLEAN NOT NULL DEFAULT false,
+  whatsapp3             TEXT NOT NULL DEFAULT '',
+  whatsapp3_visivel     BOOLEAN NOT NULL DEFAULT false,
+  cpf                   TEXT NOT NULL DEFAULT '',
+  cpf_visivel           BOOLEAN NOT NULL DEFAULT false,
+  cnpj                  TEXT NOT NULL DEFAULT '',
+  cnpj_visivel          BOOLEAN NOT NULL DEFAULT false,
+  nome_fantasia         TEXT NOT NULL DEFAULT '',
+  nome_fantasia_visivel BOOLEAN NOT NULL DEFAULT true,
+  razao_social          TEXT NOT NULL DEFAULT '',
+  razao_social_visivel  BOOLEAN NOT NULL DEFAULT false,
+  site                  TEXT NOT NULL DEFAULT '',
+  site_visivel          BOOLEAN NOT NULL DEFAULT true,
+  facebook              TEXT NOT NULL DEFAULT '',
+  facebook_visivel      BOOLEAN NOT NULL DEFAULT true,
+  instagram             TEXT NOT NULL DEFAULT '',
+  instagram_visivel     BOOLEAN NOT NULL DEFAULT true,
   foto_url              TEXT,
   id_categoria          INT REFERENCES categoria_de_empreendimento(id) ON DELETE SET NULL,
-  motivo_situacao       TEXT,       -- preenchido pelo admin ao recusar/suspender
+  motivo_situacao       TEXT NOT NULL DEFAULT '',  -- preenchido pelo admin ao recusar/suspender
   criado_em             TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -91,10 +99,14 @@ CREATE TABLE IF NOT EXISTS empreendimento (
 --    Depende de: auth.users (tabela interna do Supabase Auth)
 -- ─────────────────────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS usuario (
-  id      SERIAL PRIMARY KEY,
-  nome    TEXT,
-  email   TEXT NOT NULL,
-  auth_id UUID UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE
+  id          SERIAL PRIMARY KEY,
+  nome        TEXT,
+  email       TEXT NOT NULL,
+  auth_id     UUID UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+  -- Prova do aceite dos Termos de Uso e da Política de Privacidade (LGPD):
+  -- quando e qual versão. Gravado pela função cadastrar_empreendimento.
+  aceite_termos_em TIMESTAMPTZ,
+  aceite_versao    TEXT
 );
 
 
@@ -178,7 +190,7 @@ CREATE TABLE IF NOT EXISTS foto_item (
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 9b. FOTO_EMPREENDIMENTO
 --     Galeria de fotos do empreendimento (perfil/capa). seq=1 é a foto principal.
---     Bucket de storage: "fotos-empreendimento"  (pasta {id_empreendimento}/)
+--     Bucket de storage: "fotos"  (pasta empreendimentos/{id_empreendimento}/)
 --     Depende de: empreendimento
 -- ─────────────────────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS foto_empreendimento (

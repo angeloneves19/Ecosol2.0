@@ -2,7 +2,7 @@
 -- TRAMA VIAMÃO — Rede Solidária Viamão
 -- IFRS Campus Viamão
 -- =============================================================================
--- ARQUIVO 4 de 4: DADOS INICIAIS (Seed)
+-- ARQUIVO 4: DADOS INICIAIS (Seed)
 -- Execute DEPOIS do 03_funcoes.sql.
 --
 -- Este arquivo insere os dados mínimos para o sistema funcionar:
@@ -19,31 +19,28 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 1. NATUREZA DE ITEM
 -- ─────────────────────────────────────────────────────────────────────────────
+-- Dois INSERTs separados, nesta ordem: numa instalação nova, produto recebe o id 1 e serviço o id 2.
 INSERT INTO natureza_de_item (nome)
-SELECT v.nome
-FROM (VALUES ('produto'), ('servico')) AS v(nome)
-WHERE NOT EXISTS (
-  SELECT 1 FROM natureza_de_item WHERE lower(nome) = lower(v.nome)
-);
+SELECT 'produto' WHERE NOT EXISTS (SELECT 1 FROM natureza_de_item WHERE lower(nome) = 'produto');
+
+INSERT INTO natureza_de_item (nome)
+SELECT 'servico' WHERE NOT EXISTS (SELECT 1 FROM natureza_de_item WHERE lower(nome) = 'servico');
 
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 2. CATEGORIAS DE EMPREENDIMENTO
+--    Tipos organizacionais, configuráveis pelos administradores da plataforma.
 -- ─────────────────────────────────────────────────────────────────────────────
 INSERT INTO categoria_de_empreendimento (nome)
 SELECT v.nome
 FROM (VALUES
-  ('Alimentação'),
-  ('Artesanato'),
-  ('Serviços'),
-  ('Produção Rural'),
-  ('Reciclagem e Sustentabilidade'),
-  ('Cultura e Arte'),
-  ('Moda e Confecção'),
-  ('Tecnologia e Inovação'),
-  ('Saúde e Bem-estar'),
-  ('Educação'),
-  ('Outros')
+  ('autônomo'),
+  ('pessoa física'),
+  ('pessoa jurídica'),
+  ('microempresa'),
+  ('egresso ifrs'),
+  ('cooperativa'),
+  ('informal')
 ) AS v(nome)
 WHERE NOT EXISTS (
   SELECT 1 FROM categoria_de_empreendimento WHERE lower(nome) = lower(v.nome)
@@ -65,7 +62,6 @@ FROM (VALUES
   ('Roupa',             'produto'),
   ('Ferramenta',        'produto'),
   ('Artesanato',        'produto'),
-  ('Higiene e Limpeza', 'produto'),
   -- Serviço
   ('Avulso',      'servico'),
   ('Locação',     'servico'),

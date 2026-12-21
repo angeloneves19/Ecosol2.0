@@ -2,24 +2,26 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Recuperar senha — Trama Viamão</title>
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/tema.js"></script>
 </head>
 <body class="pg-entrar">
-<div class="tema-wrapper">
-  <label title="Claro"><input type="radio" name="tema" id="tema-claro">
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+<aside class="tema-wrapper" aria-label="Aparência do site">
+  <label title="Claro"><input type="radio" name="tema" id="tema-claro" aria-label="Tema claro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
   </label>
-  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro">
+  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro" aria-label="Tema escuro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
   </label>
-</div>
+</aside>
 
 <div class="auth-wrap">
   <!-- Painel lateral (mesma identidade visual de entrar.html) -->
-  <div class="auth-lado">
+  <div class="auth-lado" role="complementary" aria-label="Sobre a plataforma">
     <div class="auth-lado-inner">
       <div class="auth-lado-logo">
         <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="rgba(255,255,255,.2)"/><path d="M14 34 C14 24 24 20 24 14 C24 20 34 24 34 34" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M20 34 C20 29 24 26 24 22 C24 26 28 29 28 34" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
@@ -31,7 +33,7 @@
   </div>
 
   <!-- Formulário -->
-  <div class="auth-form-wrap">
+  <div role="main" id="conteudo" tabindex="-1" class="auth-form-wrap">
     <div class="auth-form">
 
       <div class="auth-form-logo">
@@ -63,7 +65,7 @@
       </div>
 
       <p style="margin-top:1.5rem;text-align:center;font-size:.88rem;color:var(--muted)">
-        Lembrou a senha? <a href="entrar.html" style="color:var(--verde)">Entrar</a>
+        Lembrou a senha? <a href="entrar.html" style="color:var(--verde-texto)">Entrar</a>
       </p>
     </div>
   </div>
@@ -92,16 +94,25 @@ btnEnviar.addEventListener('click', async () => {
   btnEnviar.textContent = 'Enviando…'
   aviso.style.display = 'none'
 
-  // Sem redirectTo: o Supabase usa a Site URL configurada no projeto.
-  // O index.html intercepta o hash e redireciona para redefinir-senha.html.
-  const { error } = await supabase.auth.resetPasswordForEmail(email)
+  // O link do e-mail leva direto para a página de nova senha deste mesmo site.
+  // IMPORTANTE: esta URL precisa estar em Authentication > URL Configuration >
+  // Redirect URLs no painel do Supabase (veja sql/00_LEIA_ME.md). Se não estiver,
+  // o Supabase cai na Site URL e o index.html repassa o link para cá.
+  const redirectTo = new URL('redefinir-senha.html', location.href).href
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo })
 
   btnEnviar.disabled = false
   btnEnviar.textContent = 'Enviar link de recuperação'
 
   if (error) {
-    mostrarErro('Não foi possível enviar o e-mail. Verifique o endereço e tente novamente.')
     console.error(error)
+    const limite = error.status === 429 || /rate|limit/i.test(error.code || error.message || '')
+    const semSmtp = /not authorized|not_authorized/i.test((error.code || '') + ' ' + (error.message || ''))
+    mostrarErro(semSmtp
+      ? 'O envio de e-mails ainda não está liberado neste ambiente. Avise a administração da plataforma.'
+      : limite
+      ? 'Muitos pedidos em pouco tempo. Espere alguns minutos e tente de novo.'
+      : 'Não foi possível enviar o e-mail agora. Confira o endereço e tente de novo em instantes.')
     return
   }
 

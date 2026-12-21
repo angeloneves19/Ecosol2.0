@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cookies e armazenamento — Trama Viamão</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="icon" href="../favicon.ico">
+  <script src="../assets/js/tema.js"></script>
+  <script type="module" src="../assets/js/dados-legais.js"></script>
+</head>
+<body>
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+<aside class="tema-wrapper" aria-label="Aparência do site">
+  <label title="Claro"><input type="radio" name="tema" id="tema-claro" aria-label="Tema claro">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+  </label>
+  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro" aria-label="Tema escuro">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+  </label>
+</aside>
+
+<header class="legal-topo">
+  <a href="../index.html" class="legal-voltar">← Voltar ao site</a>
+  <nav class="legal-nav" aria-label="Documentos legais">
+    <a href="privacidade.html">Privacidade</a>
+    <a href="termos.html">Termos de uso</a>
+    <a href="cookies.html" aria-current="page">Cookies e armazenamento</a>
+  </nav>
+</header>
+
+<main id="conteudo" class="legal" tabindex="-1">
+  <p id="legal-aviso" class="legal-aviso-admin" role="alert" hidden></p>
+  <h1>Cookies e armazenamento</h1>
+  <p class="legal-meta">Versão <span data-legal-versao></span> · atualizada em <span data-legal-data></span></p>
+
+<p>Esta página lista tudo o que o site guarda no seu navegador. Em resumo: <strong>só guardamos o que é indispensável para o site funcionar, e nada para publicidade, análise de audiência ou rastreamento.</strong> Por isso o site não pede consentimento para cookies: não há cookies opcionais para você aceitar ou recusar. Se um dia o site passar a usar ferramentas de análise ou de terceiros, elas só serão ativadas depois do seu consentimento, e esta página será atualizada.</p>
+
+<h2>O que fica guardado</h2>
+<table class="legal-tabela">
+<thead><tr><th scope="col">Nome</th><th scope="col">Onde</th><th scope="col">Para quê</th><th scope="col">Por quanto tempo</th><th scope="col">Tipo</th></tr></thead>
+<tbody>
+<tr><td><code>sb-…-auth-token</code></td><td>Armazenamento local (localStorage)</td><td>Manter você logado na área do empreendedor (sessão do Supabase). Só existe depois do login</td><td>Até você sair, ou até a sessão expirar</td><td>Essencial</td></tr>
+<tr><td><code>trama_cadastro_pendente</code></td><td>Armazenamento local</td><td>Guardar o formulário de cadastro enquanto você confirma o e-mail. <strong>Nunca contém a senha</strong></td><td>Apagado no primeiro login depois da confirmação</td><td>Essencial</td></tr>
+<tr><td><code>trama-tema</code></td><td>Armazenamento local</td><td>Lembrar se você prefere o tema claro ou escuro</td><td>Até você limpar os dados do navegador</td><td>Preferência</td></tr>
+<tr><td><code>trama_aviso_armazenamento</code></td><td>Armazenamento local</td><td>Lembrar que você já viu o aviso de armazenamento</td><td>Até você limpar os dados do navegador</td><td>Essencial</td></tr>
+</tbody></table>
+<p>O site não grava cookies HTTP próprios. O navegador pode guardar normalmente os arquivos do site (cache) para carregar mais rápido.</p>
+
+<h2>Serviços de terceiros que recebem dados ao carregar o site</h2>
+<ul>
+  <li><strong>esm.sh</strong> entrega a biblioteca do Supabase e, como todo servidor, vê seu IP.</li>
+  <li><strong>Supabase</strong> recebe suas requisições (pesquisa, login, cadastro).</li>
+  <li><strong>ViaCEP</strong> recebe o CEP só se você digitar um nos formulários.</li>
+</ul>
+<p>Detalhes na <a href="privacidade.html">Política de Privacidade</a>.</p>
+
+<h2>Como apagar</h2>
+<p>Use “Sair” na área do empreendedor para encerrar a sessão. Para apagar o resto, limpe os dados do site nas configurações do navegador. Se você apagar o tema salvo, o site volta ao padrão.</p>
+
+</main>
+
+<footer class="legal-rodape">
+  <p>© 2026 <span data-legal="projeto"></span> · <span data-legal="instituicao"></span></p>
+</footer>
+</body>
+</html>

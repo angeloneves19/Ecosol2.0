@@ -2,21 +2,23 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Meu Perfil — Trama Viamão</title>
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/tema.js"></script>
 </head>
 <body>
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-<div class="tema-wrapper">
-  <label title="Claro"><input type="radio" name="tema" id="tema-claro">
+<aside class="tema-wrapper" aria-label="Aparência do site">
+  <label title="Claro"><input type="radio" name="tema" id="tema-claro" aria-label="Tema claro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
   </label>
-  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro">
+  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro" aria-label="Tema escuro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
   </label>
-</div>
+</aside>
 
 <header class="topo-app">
   <a href="../index.html" class="topo-app-marca">
@@ -64,7 +66,7 @@
     </div>
   </aside>
 
-  <main class="app-content">
+  <main id="conteudo" tabindex="-1" class="app-content">
     <div class="page-header">
       <div class="page-header-left">
         <h1>Meu perfil e empreendimento</h1>
@@ -129,53 +131,17 @@
           <textarea id="emp-descricao" rows="3" placeholder="Fale sobre seu empreendimento…"></textarea>
         </div>
         <div class="campo">
-          <label>Categoria</label>
+          <label for="emp-categoria">Categoria</label>
           <select id="emp-categoria">
             <option value="">Selecionar categoria…</option>
           </select>
         </div>
       </div>
 
-      <div class="form-grid">
-        <div class="campo">
-          <label>Telefone / WhatsApp</label>
-          <input type="tel" id="emp-telefone" placeholder="(51) 99999-0000">
-        </div>
-        <div class="campo">
-          <label>CEP</label>
-          <input type="text" id="emp-cep" placeholder="00000-000" maxlength="9" inputmode="numeric" autocomplete="postal-code">
-        </div>
-      </div>
-      <div class="form-grid" style="grid-template-columns:2fr 1fr">
-        <div class="campo">
-          <label>Rua</label>
-          <input type="text" id="emp-rua" placeholder="Nome da rua" autocomplete="street-address">
-        </div>
-        <div class="campo">
-          <label>Número</label>
-          <input type="text" id="emp-numero" placeholder="123">
-        </div>
-      </div>
-      <div class="form-grid">
-        <div class="campo">
-          <label>Complemento</label>
-          <input type="text" id="emp-complemento" placeholder="Apto, bloco, sala…">
-        </div>
-        <div class="campo">
-          <label>Bairro</label>
-          <input type="text" id="emp-bairro" placeholder="Bairro">
-        </div>
-      </div>
-      <div class="form-grid" style="grid-template-columns:2fr 1fr">
-        <div class="campo">
-          <label>Cidade</label>
-          <input type="text" id="emp-cidade" placeholder="Viamão" autocomplete="address-level2">
-        </div>
-        <div class="campo">
-          <label>UF</label>
-          <input type="text" id="emp-uf" placeholder="RS" maxlength="2" style="text-transform:uppercase" autocomplete="address-level1">
-        </div>
-      </div>
+      <div class="form-grupo-titulo" style="margin-top:18px">Endereços</div>
+      <p style="font-size:.82rem;color:var(--muted);margin:0 0 12px">Cadastre quantos endereços precisar. Só os marcados como visíveis aparecem no site público.</p>
+      <div id="lista-enderecos"></div>
+      <button type="button" class="botao" id="btn-add-endereco" style="margin-top:8px">+ Adicionar endereço</button>
     </div>
 
     <!-- ── Contatos do empreendimento ──────────────────────────────────── -->
@@ -269,17 +235,140 @@
           <span>Visível</span>
         </label>
       </div>
+
+      <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
+        <div class="campo">
+          <label>E-mail de contato do empreendimento</label>
+          <input type="email" id="emp-email" placeholder="contato@seunegocio.com.br" autocomplete="off">
+        </div>
+        <label class="campo-check" title="Exibir no site">
+          <input type="checkbox" id="emp-email-vis">
+          <span>Visível</span>
+        </label>
+      </div>
+
+      <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
+        <div class="campo">
+          <label>CPF ou CNPJ</label>
+          <input type="text" id="emp-documento" placeholder="000.000.000-00 ou 00.000.000/0000-00" inputmode="numeric" maxlength="18" autocomplete="off"><small style="display:block;font-size:.76rem;color:var(--muted);margin-top:4px">Dado pessoal: só aparece no site se tu marcares “Visível”.</small>
+        </div>
+        <label class="campo-check" title="Exibir no site">
+          <input type="checkbox" id="emp-documento-vis">
+          <span>Visível</span>
+        </label>
+      </div>
+
+      <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
+        <div class="campo">
+          <label>Nome fantasia</label>
+          <input type="text" id="emp-fantasia" placeholder="Como o público conhece o negócio">
+        </div>
+        <label class="campo-check" title="Exibir no site">
+          <input type="checkbox" id="emp-fantasia-vis">
+          <span>Visível</span>
+        </label>
+      </div>
+
+      <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
+        <div class="campo">
+          <label>Site</label>
+          <input type="text" id="emp-site" placeholder="www.meusite.com.br" inputmode="url" autocomplete="off">
+        </div>
+        <label class="campo-check" title="Exibir no site">
+          <input type="checkbox" id="emp-site-vis">
+          <span>Visível</span>
+        </label>
+      </div>
+
+      <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
+        <div class="campo">
+          <label>Facebook</label>
+          <input type="text" id="emp-facebook" placeholder="facebook.com/meunegocio" autocomplete="off">
+        </div>
+        <label class="campo-check" title="Exibir no site">
+          <input type="checkbox" id="emp-facebook-vis">
+          <span>Visível</span>
+        </label>
+      </div>
+
+      <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
+        <div class="campo">
+          <label>Instagram</label>
+          <input type="text" id="emp-instagram" placeholder="@meunegocio" autocomplete="off">
+        </div>
+        <label class="campo-check" title="Exibir no site">
+          <input type="checkbox" id="emp-instagram-vis">
+          <span>Visível</span>
+        </label>
+      </div>
     </div>
 
 
+    <div class="form-grupo" id="bloco-senha">
+      <div class="form-grupo-titulo">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Trocar senha
+      </div>
+      <div class="form-grid">
+        <div class="campo">
+          <label for="senha-atual">Senha atual</label>
+          <input type="password" id="senha-atual" autocomplete="current-password">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="campo">
+          <label for="senha-nova">Nova senha</label>
+          <input type="password" id="senha-nova" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+        </div>
+        <div class="campo">
+          <label for="senha-nova2">Repita a nova senha</label>
+          <input type="password" id="senha-nova2" autocomplete="new-password">
+        </div>
+      </div>
+      <div id="msg-senha" role="status" style="display:none"></div>
+      <div>
+        <button type="button" class="botao ghost" id="btn-trocar-senha">Trocar senha</button>
+      </div>
+    </div>
+
+    <div class="form-grupo" id="bloco-pausa" style="display:none">
+      <div class="form-grupo-titulo">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        Pausar cadastro
+      </div>
+      <p style="font-size:.85rem;color:var(--muted);margin:0" id="pausa-texto"></p>
+      <div>
+        <button type="button" class="botao ghost" id="btn-pausa"></button>
+      </div>
+    </div>
+
+    <div class="form-grupo">
+      <div class="form-grupo-titulo">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Meus dados (LGPD)
+      </div>
+      <p style="font-size:.85rem;color:var(--muted);margin:0">Baixe uma cópia de tudo que a plataforma guarda sobre a tua conta, o teu empreendimento e os teus itens, em um arquivo JSON. Veja também a <a href="privacidade.html" style="color:var(--verde-texto)">Política de Privacidade</a>.</p>
+      <div>
+        <button type="button" class="botao ghost" id="btn-baixar-dados">Baixar meus dados</button>
+      </div>
+    </div>
+
     <div class="form-grupo" style="border-color:var(--bad-bg)">
       <div class="form-grupo-titulo" style="color:var(--bad)">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         Zona de risco
       </div>
-      <p style="font-size:.85rem;color:var(--muted);margin:0">Ações irreversíveis para a sua conta.</p>
+      <p style="font-size:.85rem;color:var(--muted);margin:0">Excluir a conta apaga, sem volta, o teu login, o empreendimento, os itens, os endereços e as fotos.</p>
       <div>
-        <button type="button" class="botao perigo" id="btn-excluir-conta">Solicitar exclusão da conta</button>
+        <button type="button" class="botao perigo" id="btn-excluir-conta" aria-expanded="false" aria-controls="painel-excluir">Excluir minha conta e meus dados</button>
+      </div>
+      <div id="painel-excluir" hidden style="display:none;gap:8px;flex-direction:column">
+        <label for="confirma-excluir" style="font-size:.85rem">Para confirmar, digita <strong>EXCLUIR</strong> abaixo:</label>
+        <input type="text" id="confirma-excluir" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div>
+          <button type="button" class="botao perigo" id="btn-excluir-confirmar">Excluir de vez</button>
+          <button type="button" class="botao ghost" id="btn-excluir-cancelar">Cancelar</button>
+        </div>
       </div>
     </div>
   </main>

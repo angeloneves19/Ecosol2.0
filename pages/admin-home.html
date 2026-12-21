@@ -2,21 +2,23 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Personalizar Home — Admin Trama</title>
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/tema.js"></script>
 </head>
 <body>
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-<div class="tema-wrapper">
-  <label title="Claro"><input type="radio" name="tema" id="tema-claro">
+<aside class="tema-wrapper" aria-label="Aparência do site">
+  <label title="Claro"><input type="radio" name="tema" id="tema-claro" aria-label="Tema claro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
   </label>
-  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro">
+  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro" aria-label="Tema escuro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
   </label>
-</div>
+</aside>
 
 <header class="topo-app">
   <a href="../index.html" class="topo-app-marca">
@@ -80,14 +82,14 @@
     </div>
   </aside>
 
-  <main class="app-content">
+  <main id="conteudo" tabindex="-1" class="app-content">
     <div class="page-header">
       <div class="page-header-left">
         <h1>Personalizar homepage</h1>
-        <p>Configure os textos, imagem e destaques da página inicial pública.</p>
+        <p>Configure os textos e as imagens da página inicial pública.</p>
       </div>
       <div style="display:flex;gap:8px">
-        <a href="../index.html" target="_blank" class="botao ghost">
+        <a href="../index.html" target="_blank" rel="noopener" class="botao ghost">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           Ver homepage
         </a>
@@ -119,6 +121,7 @@
       <div class="campo">
         <label>Imagens do carrossel (1 a 6 fotos)</label>
         <small style="color:var(--destaque,#176849)">Dimensão recomendada: <strong>1920×800 px</strong> (paisagem/horizontal). Aparece como fundo de tela cheia — fotos horizontais ficam muito melhores. Com mais de uma imagem vira carrossel automático.</small>
+        <small style="display:block;margin-top:4px;color:var(--muted)">Direitos de imagem: envie só fotos que são da própria plataforma, de acervo livre com licença que permita uso (guarde o link da licença) ou cuja autorização por escrito tu tens. Foto de pessoas identificáveis exige autorização delas.</small>
         <div id="carrossel-slots" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-top:14px"></div>
       </div>
     </div>
@@ -141,18 +144,6 @@
       </div>
     </div>
 
-    <!-- Destaque de categorias -->
-    <div class="form-grupo">
-      <div class="form-grupo-titulo">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        Categorias em destaque
-      </div>
-      <p style="font-size:.85rem;color:var(--muted);margin:0 0 16px">Escolha até 6 categorias para exibir como atalhos visuais na homepage.</p>
-      <div id="grade-categorias" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
-        <div class="loading-wrap" style="padding:16px"><div class="spinner"></div></div>
-      </div>
-    </div>
-
     <!-- Sobre -->
     <div class="form-grupo">
       <div class="form-grupo-titulo">
@@ -171,7 +162,7 @@
 <script type="module">
 import { supabase } from '../assets/js/supabase.js'
 import { usuarioLogado, ehAdministrador, ligarBotaoSair } from '../assets/js/sessao.js'
-import { escapar } from '../assets/js/util.js'
+import { escapar, mensagemErro } from '../assets/js/util.js'
 
 const u = await usuarioLogado()
 if (!u || !(await ehAdministrador(u.id))) {
@@ -233,7 +224,7 @@ function renderSlots() {
         <div style="
           position:absolute;bottom:0;left:0;right:0;text-align:center;
           font-size:.65rem;font-weight:600;color:white;
-          background:rgba(0,0,0,.45);padding:3px 0;
+          background:rgba(0,0,0,.78);padding:3px 0;
         ">${idx + 1}ª foto</div>
       </div>
       <div style="display:flex;gap:6px">
@@ -269,7 +260,7 @@ function renderSlots() {
       const btn = slotsDiv.querySelector(`.btn-slot-upload[data-idx="${idx}"]`)
       btn.textContent = 'Enviando…'; btn.disabled = true
       const { error } = await supabase.storage.from('fotos').upload(path, file, { upsert: true })
-      if (error) { alert('Erro no upload: ' + error.message); btn.textContent = 'Enviar'; btn.disabled = false; return }
+      if (error) { alert(mensagemErro(error, 'Não foi possível enviar a imagem.')); btn.textContent = 'Enviar'; btn.disabled = false; return }
       const { data: { publicUrl } } = supabase.storage.from('fotos').getPublicUrl(path)
       imagens[idx] = publicUrl
       renderSlots()
@@ -287,105 +278,11 @@ function renderSlots() {
 
 renderSlots()
 
-// ── Categorias em destaque ──────────────────────────────────
-const { data: cats } = await supabase.from('categoria_de_empreendimento').select('id, nome').order('nome')
-const catDestaque = cfg?.categorias_destaque || []
-const gradeDiv = document.getElementById('grade-categorias')
-
-function renderizarCategoria(c, selecionada) {
-  const label = document.createElement('label')
-  label.className = 'cat-check-item' + (selecionada ? ' selecionada' : '')
-  const cb = document.createElement('input')
-  cb.type = 'checkbox'
-  cb.value = c.id
-  if (selecionada) cb.checked = true
-  cb.addEventListener('change', () => {
-    const checked = gradeDiv.querySelectorAll('input:checked').length
-    if (checked > 6) { cb.checked = false; alert('Máximo 6 categorias em destaque.') }
-    label.classList.toggle('selecionada', cb.checked)
-  })
-  label.appendChild(cb)
-  label.append(' ' + c.nome)
-  return label
-}
-
-if (cats && cats.length) {
-  gradeDiv.innerHTML = ''
-  cats.forEach(c => gradeDiv.appendChild(renderizarCategoria(c, catDestaque.includes(c.id))))
-} else {
-  gradeDiv.innerHTML = '<p style="color:var(--muted);font-size:.85rem">Nenhuma categoria cadastrada ainda.</p>'
-}
-
-// ── "+ Nova categoria" ──────────────────────────────────────
-const novaWrap = document.createElement('div')
-novaWrap.className = 'cats-nova-wrap'
-
-const novaBtn = document.createElement('button')
-novaBtn.type = 'button'
-novaBtn.className = 'cats-nova-btn'
-novaBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nova categoria'
-
-const novaForm = document.createElement('div')
-novaForm.className = 'cats-nova-form'
-novaForm.hidden = true
-novaForm.innerHTML = `
-  <input type="text" id="nova-cat-input" placeholder="Nome da categoria" maxlength="80">
-  <button type="button" class="botao pequeno" id="nova-cat-criar">Criar</button>
-  <button type="button" class="botao ghost pequeno" id="nova-cat-cancelar">Cancelar</button>
-`
-
-novaBtn.addEventListener('click', () => {
-  novaBtn.hidden = true
-  novaForm.hidden = false
-  novaForm.querySelector('#nova-cat-input').focus()
-})
-
-novaForm.querySelector('#nova-cat-cancelar').addEventListener('click', () => {
-  novaForm.hidden = false  // deixa visível só botão
-  novaForm.hidden = true
-  novaBtn.hidden = false
-  novaForm.querySelector('#nova-cat-input').value = ''
-})
-
-novaForm.querySelector('#nova-cat-criar').addEventListener('click', async () => {
-  const nome = novaForm.querySelector('#nova-cat-input').value.trim()
-  if (!nome) { alert('Digite o nome da categoria.'); return }
-
-  const criarBtn = novaForm.querySelector('#nova-cat-criar')
-  criarBtn.textContent = 'Criando…'; criarBtn.disabled = true
-
-  const { data: nova, error } = await supabase
-    .from('categoria_de_empreendimento')
-    .insert({ nome })
-    .select('id, nome')
-    .single()
-
-  criarBtn.textContent = 'Criar'; criarBtn.disabled = false
-
-  if (error) { alert('Erro ao criar: ' + error.message); return }
-
-  // Adiciona ao grid já marcada como selecionada (se couber no limite)
-  const totalSelecionadas = gradeDiv.querySelectorAll('input:checked').length
-  const marcar = totalSelecionadas < 6
-  if (!marcar) alert('Categoria criada, mas o limite de 6 destaques já foi atingido. Desmarque outra para selecioná-la.')
-  gradeDiv.appendChild(renderizarCategoria(nova, marcar))
-
-  // Limpa form
-  novaForm.querySelector('#nova-cat-input').value = ''
-  novaForm.hidden = true
-  novaBtn.hidden = false
-})
-
-novaWrap.appendChild(novaBtn)
-novaWrap.appendChild(novaForm)
-gradeDiv.parentElement.appendChild(novaWrap)
-
 // ── Salvar ──────────────────────────────────────────────────
 document.getElementById('btn-salvar').addEventListener('click', async () => {
   const btn = document.getElementById('btn-salvar')
   btn.disabled = true; btn.textContent = 'Salvando…'
 
-  const catsSel = [...gradeDiv.querySelectorAll('input:checked')].map(cb => parseInt(cb.value))
   const imagensSalvas = imagens.filter(Boolean)
 
   const payload = {
@@ -396,7 +293,6 @@ document.getElementById('btn-salvar').addEventListener('click', async () => {
     banner_texto:        document.getElementById('banner-texto').value.trim() || null,
     banner_cta:          document.getElementById('banner-cta').value.trim() || null,
     sobre_texto:         document.getElementById('sobre-texto').value.trim() || null,
-    categorias_destaque: catsSel.length ? catsSel : null,
     atualizado_em:       new Date().toISOString()
   }
 
@@ -410,7 +306,7 @@ document.getElementById('btn-salvar').addEventListener('click', async () => {
   }
 
   if (err) {
-    alert('Erro ao salvar: ' + err.message)
+    alert(mensagemErro(err, 'Não foi possível salvar.'))
   } else {
     cfg = { ...cfg, ...payload }
     const msgDiv = document.getElementById('msg-topo')

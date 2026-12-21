@@ -2,24 +2,26 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nova senha — Trama Viamão</title>
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/tema.js"></script>
 </head>
 <body class="pg-entrar">
-<div class="tema-wrapper">
-  <label title="Claro"><input type="radio" name="tema" id="tema-claro">
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+<aside class="tema-wrapper" aria-label="Aparência do site">
+  <label title="Claro"><input type="radio" name="tema" id="tema-claro" aria-label="Tema claro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
   </label>
-  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro">
+  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro" aria-label="Tema escuro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
   </label>
-</div>
+</aside>
 
 <div class="auth-wrap">
   <!-- Painel lateral -->
-  <div class="auth-lado">
+  <div class="auth-lado" role="complementary" aria-label="Sobre a plataforma">
     <div class="auth-lado-inner">
       <div class="auth-lado-logo">
         <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="rgba(255,255,255,.2)"/><path d="M14 34 C14 24 24 20 24 14 C24 20 34 24 34 34" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M20 34 C20 29 24 26 24 22 C24 26 28 29 28 34" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
@@ -31,7 +33,7 @@
   </div>
 
   <!-- Formulário -->
-  <div class="auth-form-wrap">
+  <div role="main" id="conteudo" tabindex="-1" class="auth-form-wrap">
     <div class="auth-form">
 
       <div class="auth-form-logo">
@@ -103,33 +105,47 @@ function mostrarErro(msg) {
   aviso.style.display = ''
 }
 
-// Caminho 1: chegou via redirect do index.html (?recovery=1)
-// A sessão já foi estabelecida pelo Supabase JS no index.html
-const viaRedirect = new URLSearchParams(location.search).get('recovery') === '1'
+// O link do e-mail traz a sessão de recuperação na URL (#access_token=...&type=recovery,
+// ou ?code=... no fluxo PKCE). O cliente do Supabase lê isso sozinho ao carregar
+// e dispara PASSWORD_RECOVERY. Se o link venceu, vem #error=...&error_code=otp_expired.
+const hashUrl  = new URLSearchParams(location.hash.slice(1))
+const queryUrl = new URLSearchParams(location.search)
+const linkComErro = hashUrl.get('error') || hashUrl.get('error_code') || queryUrl.get('error')
+const parecerLinkDeRecuperacao = hashUrl.get('type') === 'recovery' || queryUrl.has('code') || queryUrl.get('recovery') === '1'
 
-if (viaRedirect) {
-  // Sessão já existe — mostra o formulário direto
+let formularioAberto = false
+function abrirFormulario() {
+  if (formularioAberto) return
+  formularioAberto = true
   aguardando.style.display = 'none'
+  estadoErro.style.display = 'none'
   formNovaSenha.style.display = ''
   campoSenha.focus()
-} else {
-  // Caminho 2: chegou com hash direto na URL (#access_token=...)
-  // Escuta o evento PASSWORD_RECOVERY do Supabase JS
-  supabase.auth.onAuthStateChange((event) => {
-    if (event === 'PASSWORD_RECOVERY') {
-      aguardando.style.display = 'none'
-      formNovaSenha.style.display = ''
-      campoSenha.focus()
-    }
-  })
+}
+function abrirErro() {
+  if (formularioAberto) return
+  aguardando.style.display = 'none'
+  estadoErro.style.display = ''
+}
 
-  // Fallback: 4s sem evento = link inválido ou expirado
-  setTimeout(() => {
-    if (aguardando.style.display !== 'none') {
-      aguardando.style.display = 'none'
-      estadoErro.style.display = ''
-    }
-  }, 4000)
+if (linkComErro || !parecerLinkDeRecuperacao) {
+  // Link vencido/usado, ou a página foi aberta sem link (digitando o endereço)
+  abrirErro()
+} else {
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') abrirFormulario()
+  })
+  // Rede de segurança: se o evento passou antes de ligarmos o ouvinte, a sessão já existe.
+  // Confere algumas vezes antes de desistir (leitura do link + troca do código levam um instante).
+  let tentativas = 0
+  const conferir = async () => {
+    if (formularioAberto) return
+    const { data } = await supabase.auth.getSession()
+    if (data.session) { abrirFormulario(); return }
+    if (++tentativas >= 8) { abrirErro(); return }
+    setTimeout(conferir, 500)
+  }
+  setTimeout(conferir, 300)
 }
 
 btnSalvar.addEventListener('click', async () => {
@@ -149,10 +165,18 @@ btnSalvar.addEventListener('click', async () => {
   btnSalvar.textContent = 'Salvar nova senha'
 
   if (error) {
-    mostrarErro('Não foi possível salvar a senha. Tente novamente.')
+    mostrarErro(/same|different|igual/i.test(error.message || '')
+      ? 'A nova senha precisa ser diferente da atual.'
+      : /weak|short|least/i.test(error.message || '')
+        ? 'Essa senha é fraca demais. Use pelo menos 8 caracteres, misturando letras e números.'
+        : 'Não foi possível salvar a senha. O link pode ter vencido. Peça um novo e tente de novo.')
     console.error(error)
     return
   }
+
+  // A sessão de recuperação não deve ficar aberta: encerra todas as sessões desta
+  // conta (inclusive de quem tivesse a senha antiga) e a pessoa entra com a nova.
+  try { await supabase.auth.signOut({ scope: 'global' }) } catch (_) { await supabase.auth.signOut().catch(() => {}) }
 
   formNovaSenha.style.display = 'none'
   formSucesso.style.display = ''

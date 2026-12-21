@@ -2,21 +2,23 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Itens — Admin Trama</title>
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/tema.js"></script>
 </head>
 <body>
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-<div class="tema-wrapper">
-  <label title="Claro"><input type="radio" name="tema" id="tema-claro">
+<aside class="tema-wrapper" aria-label="Aparência do site">
+  <label title="Claro"><input type="radio" name="tema" id="tema-claro" aria-label="Tema claro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
   </label>
-  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro">
+  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro" aria-label="Tema escuro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
   </label>
-</div>
+</aside>
 
 <header class="topo-app">
   <a href="../index.html" class="topo-app-marca">
@@ -86,7 +88,7 @@
     </div>
   </aside>
 
-  <main class="app-content">
+  <main id="conteudo" tabindex="-1" class="app-content">
     <div class="page-header">
       <div class="page-header-left">
         <h1>Itens</h1>
@@ -127,7 +129,7 @@
 <script type="module">
 import { supabase } from '../assets/js/supabase.js'
 import { usuarioLogado, ehAdministrador, ligarBotaoSair } from '../assets/js/sessao.js'
-import { escapar } from '../assets/js/util.js'
+import { escapar, mensagemErro } from '../assets/js/util.js'
 
 const u = await usuarioLogado()
 if (!u || !(await ehAdministrador(u.id))) {
@@ -142,7 +144,7 @@ let filtroAtual = 'todos'
 
 const { data: itens } = await supabase
   .from('item')
-  .select('id, nome, id_situacao, criado_em, empreendimento(nome), tipo_de_item(nome)')
+  .select('id, nome, id_situacao, criado_em, empreendimento(nome), item_tipo_de_item(tipo_de_item(nome))')
   .order('criado_em', { ascending: false })
 
 todosItens = itens || []
@@ -169,14 +171,14 @@ function renderTabela() {
     return
   }
 
-  const sitMap = { 1: ['warn','Pendente'], 2: ['ok','Disponível'], 4: ['off','Suspenso'], 5: ['bad','Recusado'], 6: ['dead','Excluído'] }
+  const sitMap = { 1: ['warn','Pendente'], 2: ['ok','Disponível'], 4: ['off','Suspenso'], 5: ['bad','Recusado'], 6: ['dead','Descontinuado'] }
 
   tbody.innerHTML = filtrados.map(it => {
     const [cls, label] = sitMap[it.id_situacao] || ['off','—']
     return `<tr>
       <td><strong>${escapar(it.nome)}</strong></td>
       <td style="font-size:.82rem">${escapar(it.empreendimento?.nome || '—')}</td>
-      <td><span style="font-size:.78rem;color:var(--muted)">${escapar(it.tipo_de_item?.nome || '—')}</span></td>
+      <td><span style="font-size:.78rem;color:var(--muted)">${escapar((it.item_tipo_de_item || []).map(r => r.tipo_de_item?.nome).filter(Boolean).join(', ') || '—')}</span></td>
       <td><span class="badge ${cls} dot">${label}</span></td>
       <td><span style="font-size:.82rem;color:var(--muted)">${new Date(it.criado_em).toLocaleDateString('pt-BR')}</span></td>
       <td>
@@ -203,7 +205,7 @@ document.getElementById('busca-itens').addEventListener('input', renderTabela)
 
 async function mudarSituacaoItem(id, novaSit) {
   const { error } = await supabase.from('item').update({ id_situacao: novaSit }).eq('id', id)
-  if (error) { alert('Erro: ' + error.message); return }
+  if (error) { alert(mensagemErro(error, 'Não foi possível alterar a situação do item.')); return }
   const idx = todosItens.findIndex(it => it.id === id)
   if (idx >= 0) todosItens[idx].id_situacao = novaSit
   renderTabela()

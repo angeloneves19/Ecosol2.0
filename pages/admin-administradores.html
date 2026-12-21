@@ -2,21 +2,23 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Administradores — Trama Viamão</title>
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/tema.js"></script>
 </head>
 <body>
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-<div class="tema-wrapper">
-  <label title="Claro"><input type="radio" name="tema" id="tema-claro">
+<aside class="tema-wrapper" aria-label="Aparência do site">
+  <label title="Claro"><input type="radio" name="tema" id="tema-claro" aria-label="Tema claro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
   </label>
-  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro">
+  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro" aria-label="Tema escuro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
   </label>
-</div>
+</aside>
 
 <!-- TOPO -->
 <header class="topo-app">
@@ -105,7 +107,7 @@
   </aside>
 
   <!-- CONTEÚDO -->
-  <main class="app-content">
+  <main id="conteudo" tabindex="-1" class="app-content">
 
     <div class="page-header">
       <div class="page-header-left">
@@ -141,10 +143,14 @@
                 <label for="meus-telefone">Telefone</label>
                 <input type="tel" id="meus-telefone" placeholder="(51) 3485-2000">
               </div>
+              <div class="form-grupo">
+                <label for="meus-senha-atual">Senha atual (só para trocar a senha ou o e-mail)</label>
+                <input type="password" id="meus-senha-atual" autocomplete="current-password" placeholder="••••••">
+              </div>
               <div class="form-grid">
                 <div class="form-grupo">
                   <label for="meus-senha">Nova senha</label>
-                  <input type="password" id="meus-senha" placeholder="••••••">
+                  <input type="password" id="meus-senha" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
                 </div>
                 <div class="form-grupo">
                   <label for="meus-senha-confirma">Confirmar nova senha</label>
@@ -163,7 +169,7 @@
         <!-- Adicionar administrador -->
         <div class="card">
           <div class="card-header">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--verde)"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--verde-texto)"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
             <h2 class="card-titulo">Adicionar administrador</h2>
           </div>
           <div class="card-body">

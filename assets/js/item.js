@@ -20,32 +20,57 @@ if (!itemId) { window.location.href = '../index.html'; return }
 const barra = document.getElementById('barra-carregando')
 requestAnimationFrame(function() { if (barra) barra.classList.add('avancando') })
 
-// Query principal do item (sem foto_item — JOIN falha para alguns itens no PostgREST)
+// O público lê as VIEWS: o banco já devolve NULL no preço, estoque e contatos
+// que o empreendedor marcou como não visíveis, e só mostra empreendimentos ativos.
+// Consultas simples, sem embeds: cada uma falha (ou não) por si só.
 const { data: item } = await supabase
-  .from('item')
-  .select(
-    'id, nome, descricao, preco_atual, preco_atual_visivel, estoque, estoque_visivel, unidade, id_situacao,'
-    + 'item_tipo_de_item(tipo_de_item(nome)),'
-    + 'empreendimento(id, nome, foto_url, whatsapp1, whatsapp1_visivel, telefone1, telefone1_visivel)'
-  )
+  .from('item_publico')
+  .select('id, id_empreendimento, nome, descricao, preco_atual, preco_atual_visivel, estoque, estoque_visivel, unidade, id_situacao, id_tipo')
   .eq('id', itemId)
   .maybeSingle()
 
-// Query separada para fotos — mais confiável que JOIN para todos os itens
-const { data: fotosData } = await supabase
-  .from('foto_item')
-  .select('url_imagem, seq')
-  .eq('id_item', itemId)
-  .order('seq')
-
-if (!item || item.id_situacao !== 2) {
+// Item: 2 = disponível, 3 = indisponível (o dono marcou, mas a página continua valendo).
+// Empreendimento pausado, suspenso ou ainda pendente: a view não devolve nada,
+// então o item não abre nem pelo link direto.
+if (!item || (item.id_situacao !== 2 && item.id_situacao !== 3)) {
   document.querySelector('.item-wrap').innerHTML =
     '<div class="aviso erro" style="margin-top:40px">Item não encontrado ou indisponível.</div>'
   if (barra) { barra.classList.add('completa'); setTimeout(function() { barra.remove() }, 450) }
   return
 }
 
-const empId = item.empreendimento ? item.empreendimento.id : null
+const [empRes, fotosRes, ligRes] = await Promise.all([
+  supabase.from('empreendimento_publico')
+    .select('id, nome, foto_url, id_situacao, whatsapp1, whatsapp1_visivel, telefone1, telefone1_visivel')
+    .eq('id', item.id_empreendimento).maybeSingle(),
+  supabase.from('foto_item').select('url_imagem, seq').eq('id_item', item.id).order('seq'),
+  supabase.from('item_tipo_de_item').select('id_tipo_de_item').eq('id_item', item.id)
+])
+if (empRes.error) console.error('Item: empreendimento', empRes.error)
+if (fotosRes.error) console.error('Item: fotos', fotosRes.error)
+if (ligRes.error) console.error('Item: tipos', ligRes.error)
+
+item.empreendimento = empRes.data
+const fotosData = fotosRes.data
+
+if (!item.empreendimento) {
+  document.querySelector('.item-wrap').innerHTML =
+    '<div class="aviso erro" style="margin-top:40px">Item não encontrado ou indisponível.</div>'
+  if (barra) { barra.classList.add('completa'); setTimeout(function() { barra.remove() }, 450) }
+  return
+}
+
+// Nomes dos tipos: catálogo lido à parte e encaixado aqui
+item.item_tipo_de_item = []
+var idsTipos = (ligRes.data || []).map(function(r) { return r.id_tipo_de_item }).filter(Boolean)
+if (!idsTipos.length && item.id_tipo) idsTipos = [item.id_tipo]
+if (idsTipos.length) {
+  const tiposRes = await supabase.from('tipo_de_item').select('id, nome').in('id', idsTipos)
+  if (tiposRes.error) console.error('Item: catálogo de tipos', tiposRes.error)
+  item.item_tipo_de_item = (tiposRes.data || []).map(function(t) { return { tipo_de_item: { nome: t.nome } } })
+}
+
+const empId = item.empreendimento.id
 
 // Foto do empreendimento (ainda query separada, pois não é FK direta do item)
 const fotosEmpRes = empId
@@ -55,6 +80,13 @@ const fotosEmpRes = empId
 if (barra) { barra.classList.add('completa'); setTimeout(function() { barra.remove() }, 450) }
 
 document.title = item.nome + ' — Trama Viamão'
+if (item.id_situacao === 3) {
+  const av = document.createElement('div')
+  av.className = 'aviso'
+  av.style.marginBottom = '12px'
+  av.textContent = 'Este item está indisponível no momento. Fale com o empreendimento para saber quando volta.'
+  document.getElementById('item-info').insertAdjacentElement('beforebegin', av)
+}
 
 const infoEl = document.getElementById('item-info')
 infoEl.classList.remove('apagado', 'pulsar')
@@ -115,7 +147,7 @@ var precoNum = document.getElementById('item-preco-num')
 var precoUnd = document.getElementById('item-preco-und')
 if (item.preco_atual_visivel && item.preco_atual) {
   precoNum.textContent = 'R$ ' + Number(item.preco_atual).toLocaleString('pt-BR', { minimumFractionDigits: 2 })
-  if (item.unidade) precoUnd.textContent = '/ ' + item.unidade
+  if (item.unidade && item.unidade !== 'na') precoUnd.textContent = '/ ' + item.unidade
 } else {
   precoNum.textContent = 'Preço sob consulta'
   precoNum.style.cssText = 'font-size:1.1rem;font-weight:500;color:var(--muted)'
@@ -158,7 +190,7 @@ if (emp) {
 } catch (err) {
   console.error('item.html erro:', err)
   document.querySelector('.item-wrap').innerHTML =
-    '<div class="aviso erro" style="margin-top:40px">Erro ao carregar item: ' + err.message + '</div>'
+    '<div class="aviso erro" style="margin-top:40px">Não foi possível carregar este item agora. Tente novamente em instantes.' + '</div>'
 }
 
 })()

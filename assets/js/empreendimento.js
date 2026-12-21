@@ -7,6 +7,14 @@ function escapar(v) {
   })
 }
 
+// Só deixa passar link http(s); qualquer outra coisa (javascript:, data:...) vira vazio.
+function urlSegura(url) {
+  try {
+    var u = new URL(String(url == null ? '' : url), window.location.href)
+    return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : ''
+  } catch (e) { return '' }
+}
+
 let supabase
 try {
   const mod = await import('./supabase.js')
@@ -30,8 +38,8 @@ const barra = document.getElementById('barra-carregando')
 requestAnimationFrame(function() { if (barra) barra.classList.add('avancando') })
 
 const { data: emp } = await supabase
-  .from('empreendimento')
-  .select('id, nome, descricao, foto_url, whatsapp1, whatsapp1_visivel, whatsapp2, whatsapp2_visivel, whatsapp3, whatsapp3_visivel, telefone1, telefone1_visivel, telefone2, telefone2_visivel, telefone3, telefone3_visivel, email, email_visivel, categoria_de_empreendimento(nome)')
+  .from('empreendimento_publico')
+  .select('id, nome, descricao, foto_url, whatsapp1, whatsapp1_visivel, whatsapp2, whatsapp2_visivel, whatsapp3, whatsapp3_visivel, telefone1, telefone1_visivel, telefone2, telefone2_visivel, telefone3, telefone3_visivel, email, email_visivel, nome_fantasia, nome_fantasia_visivel, razao_social, razao_social_visivel, cpf, cpf_visivel, cnpj, cnpj_visivel, site, site_visivel, facebook, facebook_visivel, instagram, instagram_visivel, categoria_nome')
   .eq('id', empId)
   .eq('id_situacao', 2)
   .maybeSingle()
@@ -47,7 +55,7 @@ if (!emp) {
 document.title = emp.nome + ' — Trama Viamão'
 document.getElementById('emp-nome').textContent = emp.nome
 document.getElementById('emp-desc').textContent = emp.descricao || ''
-document.getElementById('emp-categoria').textContent = (emp.categoria_de_empreendimento && emp.categoria_de_empreendimento.nome) || 'Empreendimento'
+document.getElementById('emp-categoria').textContent = emp.categoria_nome || 'Empreendimento'
 document.getElementById('emp-logo-ini').textContent = (emp.nome || '?')[0].toUpperCase()
 
 if (emp.foto_url) {
@@ -104,11 +112,70 @@ if (emp.email_visivel && emp.email) {
   temContato = true
 }
 
+// Site e redes sociais (só os que o empreendimento marcou como visíveis)
+function adicionarLink(url, label, nomeExibido) {
+  var seguro = urlSegura(url)
+  if (!seguro) return
+  var a = document.createElement('a')
+  a.className = 'emp-chip'
+  a.href = seguro; a.target = '_blank'; a.rel = 'noopener noreferrer'
+  a.innerHTML = '<span>' + escapar(label) + '</span>'
+  chipsEl.appendChild(a)
+  sidebarLista.innerHTML += '<a href="' + escapar(seguro) + '" target="_blank" rel="noopener noreferrer" class="emp-contato-item"><div class="emp-contato-info"><span class="emp-contato-valor">' + escapar(nomeExibido || seguro.replace(/^https?:\/\/(www\.)?/, '')) + '</span><span class="emp-contato-label">' + escapar(label) + '</span></div></a>'
+  temContato = true
+}
+if (emp.site_visivel && emp.site)           adicionarLink(emp.site, 'Site')
+if (emp.instagram_visivel && emp.instagram) adicionarLink(emp.instagram, 'Instagram')
+if (emp.facebook_visivel && emp.facebook)   adicionarLink(emp.facebook, 'Facebook')
+
 if (temContato) document.getElementById('sidebar-contato').style.display = ''
 
+// Dados de identificação (só o que foi marcado como visível)
+var dadosId = []
+if (emp.nome_fantasia_visivel && emp.nome_fantasia) dadosId.push(['Nome fantasia', emp.nome_fantasia])
+if (emp.razao_social_visivel && emp.razao_social)   dadosId.push(['Razão social', emp.razao_social])
+if (emp.cpf_visivel && emp.cpf)                     dadosId.push(['CPF', emp.cpf])
+if (emp.cnpj_visivel && emp.cnpj)                   dadosId.push(['CNPJ', emp.cnpj])
+if (dadosId.length) {
+  var listaId = document.getElementById('sidebar-dados-lista')
+  dadosId.forEach(function(par) {
+    var d = document.createElement('div')
+    d.className = 'emp-contato-item'
+    d.innerHTML = '<div class="emp-contato-info"><span class="emp-contato-valor">' + escapar(par[1]) + '</span><span class="emp-contato-label">' + escapar(par[0]) + '</span></div>'
+    listaId.appendChild(d)
+  })
+  document.getElementById('sidebar-dados').style.display = ''
+}
+
+// Endereços marcados como visíveis pelo empreendimento
+var endRes = await supabase
+  .from('endereco_publico')
+  .select('rua, numero, complemento, bairro, cidade, uf, seq, latitude, longitude, coordenadas_visivel')
+  .eq('id_empreendimento', empId)
+  .eq('visivel', true)
+  .order('seq')
+var enderecosVisiveis = endRes.data || []
+if (enderecosVisiveis.length) {
+  var listaEndEl = document.getElementById('sidebar-enderecos-lista')
+  enderecosVisiveis.forEach(function(e) {
+    var linha1 = [e.rua, e.numero].filter(Boolean).join(', ')
+    if (e.complemento) linha1 += ' - ' + e.complemento
+    var linha2 = [e.bairro, [e.cidade, e.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ')
+    var div = document.createElement('div')
+    div.className = 'emp-contato-item'
+    var mapa = ''
+    if (e.coordenadas_visivel && e.latitude != null && e.longitude != null && isFinite(e.latitude) && isFinite(e.longitude)) {
+      mapa = '<a href="https://www.google.com/maps?q=' + Number(e.latitude) + ',' + Number(e.longitude) + '" target="_blank" rel="noopener noreferrer" style="font-size:.8rem;color:var(--verde-texto)">Ver no mapa</a>'
+    }
+    div.innerHTML = '<div class="emp-contato-info"><span class="emp-contato-valor">' + escapar(linha1) + '</span><span class="emp-contato-label">' + escapar(linha2) + '</span>' + mapa + '</div>'
+    listaEndEl.appendChild(div)
+  })
+  document.getElementById('sidebar-enderecos').style.display = ''
+}
+
 var itensRes = await supabase
-  .from('item')
-  .select('id, nome, preco_atual, preco_atual_visivel, unidade, id_situacao')
+  .from('item_publico')
+  .select('id, nome, preco_atual, preco_atual_visivel, unidade, id_situacao, id_tipo')
   .eq('id_empreendimento', empId)
   .in('id_situacao', [2, 3])
   .order('nome')
@@ -129,9 +196,20 @@ if (!itens || !itens.length) {
 
 var ids = itens.map(function(i) { return i.id })
 var fotosRes  = await supabase.from('foto_item').select('id_item, url_imagem, seq').in('id_item', ids).order('seq')
-var tiposRes  = await supabase.from('item_tipo_de_item').select('id_item, tipo_de_item(nome)').in('id_item', ids)
+var ligRes    = await supabase.from('item_tipo_de_item').select('id_item, id_tipo_de_item').in('id_item', ids)
+var catRes    = await supabase.from('tipo_de_item').select('id, nome')
+if (fotosRes.error) console.error('Empreendimento: fotos', fotosRes.error)
+if (ligRes.error || catRes.error) console.error('Empreendimento: tipos', ligRes.error || catRes.error)
+var nomeTipo = {}
+;(catRes.data || []).forEach(function(t) { nomeTipo[t.id] = t.nome })
 var fotosItens = fotosRes.data || []
-var tiposItens = tiposRes.data || []
+var tiposItens = (ligRes.data || []).map(function(r) { return { id_item: r.id_item, tipo_de_item: { nome: nomeTipo[r.id_tipo_de_item] } } })
+// Item antigo sem ligação na tabela de tipos: usa o tipo direto (item.id_tipo)
+itens.forEach(function(it) {
+  if (it.id_tipo && nomeTipo[it.id_tipo] && !tiposItens.some(function(t) { return t.id_item === it.id })) {
+    tiposItens.push({ id_item: it.id, tipo_de_item: { nome: nomeTipo[it.id_tipo] } })
+  }
+})
 
 if (barra) { barra.classList.add('completa'); setTimeout(function() { barra.remove() }, 450) }
 
@@ -150,7 +228,7 @@ grade.innerHTML = itens.map(function(it) {
     preco = '<div class="emp-item-preco consulta">Indisponível</div>'
   } else if (it.preco_atual_visivel && it.preco_atual) {
     var val = Number(it.preco_atual).toLocaleString('pt-BR', { minimumFractionDigits: 2 })
-    preco = '<div class="emp-item-preco">R$ ' + val + (it.unidade ? ' <small style="font-weight:400;color:var(--muted)">/ ' + escapar(it.unidade) + '</small>' : '') + '</div>'
+    preco = '<div class="emp-item-preco">R$ ' + val + ((it.unidade && it.unidade !== 'na') ? ' <small style="font-weight:400;color:var(--muted)">/ ' + escapar(it.unidade) + '</small>' : '') + '</div>'
   } else {
     preco = '<div class="emp-item-preco consulta">Sob consulta</div>'
   }
@@ -168,7 +246,7 @@ grade.innerHTML = itens.map(function(it) {
   console.error('empreendimento.html erro:', err)
   document.getElementById('emp-hero').innerHTML =
     '<div style="padding:60px 24px;max-width:1100px;margin:0 auto">'
-    + '<div class="aviso erro">Erro ao carregar empreendimento: ' + escapar(err.message) + '</div></div>'
+    + '<div class="aviso erro">Não foi possível carregar este empreendimento agora. Tente novamente em instantes.</div></div>'
   document.getElementById('emp-infobar').style.display = 'none'
 }
 

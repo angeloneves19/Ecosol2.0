@@ -2,23 +2,25 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Conta suspensa — Trama Viamão</title>
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/tema.js"></script>
 </head>
 <body>
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-<div class="tema-wrapper">
-  <label title="Claro"><input type="radio" name="tema" id="tema-claro">
+<aside class="tema-wrapper" aria-label="Aparência do site">
+  <label title="Claro"><input type="radio" name="tema" id="tema-claro" aria-label="Tema claro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
   </label>
-  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro">
+  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro" aria-label="Tema escuro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
   </label>
-</div>
+</aside>
 
-<div class="status-page">
+<div role="main" id="conteudo" tabindex="-1" class="status-page">
   <div class="status-card">
     <div class="status-icone off">
       <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -27,11 +29,28 @@
     <p>O seu empreendimento está temporariamente suspenso. Durante esse período, o seu perfil e os seus itens não são exibidos publicamente.</p>
     <p>Entre em contato com a equipe para entender o motivo e regularizar a situação.</p>
     <div class="status-acoes">
-      <a href="mailto:contato@tramaviamao.ifrs.edu.br" class="botao">Falar com a equipe</a>
+      <a href="#" data-legal-mailto="emailContato" class="botao">Falar com a equipe</a>
       <a href="../index.html" class="botao ghost">Voltar ao início</a>
     </div>
   </div>
 </div>
+
+
+<script type="module" src="../assets/js/dados-legais.js"></script>
+<script type="module">
+  import { meuEmpreendimento } from '../assets/js/sessao.js'
+  import { escapar } from '../assets/js/util.js'
+  // Mostra o motivo escrito pelo administrador, quando houver
+  try {
+    const dados = await meuEmpreendimento()
+    const motivo = dados?.empreendimento?.motivo_situacao
+    if (motivo) {
+      const p = document.createElement('p')
+      p.innerHTML = '<strong>Motivo informado pela equipe:</strong> ' + escapar(motivo)
+      document.querySelector('.status-card h1').insertAdjacentElement('afterend', p)
+    }
+  } catch (e) { /* sem login ou sem conexão: a página continua valendo sem o motivo */ }
+</script>
 
 </body>
 </html>

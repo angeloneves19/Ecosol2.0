@@ -2,23 +2,25 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Criar Conta — Trama Viamão</title>
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/tema.js"></script>
 </head>
 <body class="pg-cadastrar">
-<div class="tema-wrapper">
-  <label title="Claro"><input type="radio" name="tema" id="tema-claro">
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+<aside class="tema-wrapper" aria-label="Aparência do site">
+  <label title="Claro"><input type="radio" name="tema" id="tema-claro" aria-label="Tema claro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
   </label>
-  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro">
+  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro" aria-label="Tema escuro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
   </label>
-</div>
+</aside>
 
 <div class="auth-wrap">
-  <div class="auth-lado">
+  <div class="auth-lado" role="complementary" aria-label="Sobre a plataforma">
     <div class="auth-lado-inner">
       <div class="auth-lado-logo">
         <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="rgba(255,255,255,.2)"/><path d="M14 34 C14 24 24 20 24 14 C24 20 34 24 34 34" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M20 34 C20 29 24 26 24 22 C24 26 28 29 28 34" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
@@ -37,69 +39,236 @@
         <div class="auth-passo">
           <div class="auth-passo-num">2</div>
           <div class="auth-passo-txt">
-            <strong>Complete o perfil</strong>
-            <span>Dados do empreendimento e contatos</span>
+            <strong>Complete com fotos</strong>
+            <span>Foto de capa e itens, depois de entrar</span>
           </div>
         </div>
         <div class="auth-passo">
           <div class="auth-passo-num">3</div>
           <div class="auth-passo-txt">
             <strong>Aguarde aprovação</strong>
-            <span>Nossa equipe vai revisar em até 48h</span>
+            <span>A equipe da plataforma analisa o cadastro</span>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="auth-formulario">
+  <div role="main" id="conteudo" tabindex="-1" class="auth-formulario">
     <div class="auth-titulo">
       <h2>Criar nova conta</h2>
       <p>Preencha os dados para se cadastrar na plataforma.</p>
     </div>
 
     <form class="auth-form" id="form-cadastrar" novalidate>
+      <p class="legenda-obrig"><span class="obrig">*</span> campo obrigatório. Onde houver <b>Visível no site</b>, tu escolhes se o dado aparece para os clientes ou fica só interno. Todos começam desmarcados: marca só o que tu aceitas tornar público (qualquer visitante poderá ver e copiar).</p>
+
+      <fieldset class="cad-grupo">
+        <legend>1. Teu acesso</legend>
       <div class="form-grid">
         <div class="campo">
-          <label for="campo-nome">Seu nome completo</label>
+          <label for="campo-nome">Seu nome completo <span class="obrig">*</span></label>
           <input type="text" id="campo-nome" placeholder="Nome Sobrenome" required autocomplete="name">
         </div>
+      </div>
+      <div class="linha-vis">
         <div class="campo">
-          <label for="campo-email">E-mail</label>
+          <label for="campo-email">E-mail (será o teu login) <span class="obrig" title="Obrigatório">*</span></label>
           <input type="email" id="campo-email" placeholder="seu@email.com" required autocomplete="email">
         </div>
-      </div>
-      <div class="campo">
-        <label for="campo-emp-nome">Nome do empreendimento</label>
-        <input type="text" id="campo-emp-nome" placeholder="Ex: Cooperativa de Artesãos de Viamão" required>
-      </div>
-      <div class="form-grid">
-        <div class="campo">
-          <label for="campo-categoria">Categoria</label>
-          <select id="campo-categoria" required>
-            <option value="">Selecione uma categoria</option>
-          </select>
-        </div>
-        <div class="campo">
-          <label for="campo-telefone">Telefone / WhatsApp</label>
-          <input type="tel" id="campo-telefone" placeholder="(51) 99999-0000" required>
-        </div>
+        <label class="campo-check" title="Mostrar no site público">
+          <input type="checkbox" id="campo-email-vis"><span>Visível no site</span>
+        </label>
       </div>
       <div class="form-grid">
         <div class="campo">
-          <label for="campo-senha">Senha</label>
+          <label for="campo-senha">Senha <span class="obrig">*</span></label>
           <input type="password" id="campo-senha" placeholder="Mínimo 8 caracteres" required autocomplete="new-password">
         </div>
         <div class="campo">
-          <label for="campo-senha2">Confirmar senha</label>
+          <label for="campo-senha2">Repita a senha <span class="obrig">*</span></label>
           <input type="password" id="campo-senha2" placeholder="Repita a senha" required autocomplete="new-password">
         </div>
       </div>
+      </fieldset>
+      <fieldset class="cad-grupo">
+        <legend>2. Sobre o empreendimento</legend>
+      <div class="campo">
+        <label for="campo-emp-nome">Nome do empreendimento <span class="obrig">*</span></label>
+        <input type="text" id="campo-emp-nome" placeholder="Ex: Cooperativa de Artesãos de Viamão" required>
+      </div>
+      <div class="campo">
+        <label for="campo-categoria">Categoria <span class="obrig">*</span></label>
+        <select id="campo-categoria" required>
+          <option value="">Selecione uma categoria</option>
+        </select>
+      </div>
+      <div class="linha-vis">
+        <div class="campo">
+          <label for="campo-documento">CPF ou CNPJ <span class="obrig" title="Obrigatório">*</span></label>
+          <input type="text" id="campo-documento" placeholder="000.000.000-00 ou 00.000.000/0000-00" required inputmode="numeric" maxlength="18" autocomplete="off"><small class="ajuda">Dado pessoal: usado só para identificar o cadastro. Só aparece no site se tu marcares “Visível”.</small>
+        </div>
+        <label class="campo-check" title="Mostrar no site público">
+          <input type="checkbox" id="campo-documento-vis"><span>Visível no site</span>
+        </label>
+      </div>
+      <div class="linha-vis">
+        <div class="campo">
+          <label for="campo-fantasia">Nome fantasia</label>
+          <input type="text" id="campo-fantasia" placeholder="Como o público conhece o negócio">
+        </div>
+        <label class="campo-check" title="Mostrar no site público">
+          <input type="checkbox" id="campo-fantasia-vis"><span>Visível no site</span>
+        </label>
+      </div>
+      <div class="campo">
+        <label for="campo-descricao">Descrição</label>
+        <textarea id="campo-descricao" rows="3" placeholder="Conte o que o empreendimento faz e vende…"></textarea>
+      </div>
+      </fieldset>
+      <fieldset class="cad-grupo">
+        <legend>3. Contatos</legend>
+      <p class="grupo-dica">Marca “Visível no site” só nos contatos que os clientes podem usar.</p>
+      <div class="linha-vis">
+        <div class="campo">
+          <label for="campo-telefone">Telefone principal <span class="obrig" title="Obrigatório">*</span></label>
+          <input type="tel" id="campo-telefone" placeholder="(51) 3333-0000" required inputmode="tel" autocomplete="tel">
+        </div>
+        <label class="campo-check" title="Mostrar no site público">
+          <input type="checkbox" id="campo-telefone-vis"><span>Visível no site</span>
+        </label>
+      </div>
+      <div class="linha-vis">
+        <div class="campo">
+          <label for="campo-telefone2">Telefone 2</label>
+          <input type="tel" id="campo-telefone2" placeholder="(51) 3333-0000" inputmode="tel">
+        </div>
+        <label class="campo-check" title="Mostrar no site público">
+          <input type="checkbox" id="campo-telefone2-vis"><span>Visível no site</span>
+        </label>
+      </div>
+      <div class="linha-vis">
+        <div class="campo">
+          <label for="campo-telefone3">Telefone 3</label>
+          <input type="tel" id="campo-telefone3" placeholder="(51) 3333-0000" inputmode="tel">
+        </div>
+        <label class="campo-check" title="Mostrar no site público">
+          <input type="checkbox" id="campo-telefone3-vis"><span>Visível no site</span>
+        </label>
+      </div>
+      <div class="linha-vis">
+        <div class="campo">
+          <label for="campo-whatsapp1">WhatsApp principal</label>
+          <input type="tel" id="campo-whatsapp1" placeholder="(51) 99999-0000" inputmode="tel">
+        </div>
+        <label class="campo-check" title="Mostrar no site público">
+          <input type="checkbox" id="campo-whatsapp1-vis"><span>Visível no site</span>
+        </label>
+      </div>
+      <div class="linha-vis">
+        <div class="campo">
+          <label for="campo-whatsapp2">WhatsApp 2</label>
+          <input type="tel" id="campo-whatsapp2" placeholder="(51) 99999-0000" inputmode="tel">
+        </div>
+        <label class="campo-check" title="Mostrar no site público">
+          <input type="checkbox" id="campo-whatsapp2-vis"><span>Visível no site</span>
+        </label>
+      </div>
+      <div class="linha-vis">
+        <div class="campo">
+          <label for="campo-whatsapp3">WhatsApp 3</label>
+          <input type="tel" id="campo-whatsapp3" placeholder="(51) 99999-0000" inputmode="tel">
+        </div>
+        <label class="campo-check" title="Mostrar no site público">
+          <input type="checkbox" id="campo-whatsapp3-vis"><span>Visível no site</span>
+        </label>
+      </div>
+      <div class="linha-vis">
+        <div class="campo">
+          <label for="campo-site">Site</label>
+          <input type="text" id="campo-site" placeholder="www.meusite.com.br" inputmode="url" autocomplete="off">
+        </div>
+        <label class="campo-check" title="Mostrar no site público">
+          <input type="checkbox" id="campo-site-vis"><span>Visível no site</span>
+        </label>
+      </div>
+      <div class="linha-vis">
+        <div class="campo">
+          <label for="campo-facebook">Facebook</label>
+          <input type="text" id="campo-facebook" placeholder="facebook.com/meunegocio" autocomplete="off">
+        </div>
+        <label class="campo-check" title="Mostrar no site público">
+          <input type="checkbox" id="campo-facebook-vis"><span>Visível no site</span>
+        </label>
+      </div>
+      <div class="linha-vis">
+        <div class="campo">
+          <label for="campo-instagram">Instagram</label>
+          <input type="text" id="campo-instagram" placeholder="@meunegocio" autocomplete="off">
+        </div>
+        <label class="campo-check" title="Mostrar no site público">
+          <input type="checkbox" id="campo-instagram-vis"><span>Visível no site</span>
+        </label>
+      </div>
+      </fieldset>
+      <fieldset class="cad-grupo">
+        <legend>4. Endereço</legend>
+      <p class="grupo-dica">Quem atende só por encomenda pode deixar o endereço sem “Visível no site”. A busca por distância continua funcionando.</p>
+      <div class="form-grid">
+        <div class="campo">
+          <label for="campo-cep">CEP <span class="obrig">*</span></label>
+          <input type="text" id="campo-cep" placeholder="00000-000" maxlength="9" inputmode="numeric" autocomplete="postal-code" required>
+        </div>
+        <div class="campo">
+          <label for="campo-cidade">Cidade <span class="obrig">*</span></label>
+          <input type="text" id="campo-cidade" placeholder="Viamão" required autocomplete="address-level2">
+        </div>
+      </div>
+      <div class="form-grid" style="grid-template-columns:2fr 1fr">
+        <div class="campo">
+          <label for="campo-rua">Rua <span class="obrig">*</span></label>
+          <input type="text" id="campo-rua" placeholder="Nome da rua" required autocomplete="address-line1">
+        </div>
+        <div class="campo">
+          <label for="campo-numero">Número <span class="obrig">*</span></label>
+          <input type="text" id="campo-numero" placeholder="123" required>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="campo">
+          <label for="campo-complemento">Complemento</label>
+          <input type="text" id="campo-complemento" placeholder="Sala, bloco, fundos…">
+        </div>
+        <div class="campo">
+          <label for="campo-bairro">Bairro</label>
+          <input type="text" id="campo-bairro" placeholder="Bairro" autocomplete="address-level3">
+        </div>
+      </div>
+      <div class="linha-vis">
+        <div class="campo">
+          <label for="campo-uf">Estado (UF) <span class="obrig">*</span></label>
+          <input type="text" id="campo-uf" placeholder="RS" maxlength="2" required style="text-transform:uppercase" autocomplete="address-level1">
+        </div>
+        <label class="campo-check" title="Mostrar este endereço no site público">
+          <input type="checkbox" id="campo-end-vis"><span>Visível no site</span>
+        </label>
+      </div>
+      <div class="linha-vis">
+        <div class="campo">
+          <label for="campo-coord">Coordenadas do Google Maps</label>
+          <input type="text" id="campo-coord" placeholder="-30.0808, -51.0219" autocomplete="off"><small class="ajuda">No Google Maps, clique com o botão direito no local e copie os números. Ajudam a busca por distância.</small>
+        </div>
+        <label class="campo-check" title="Mostrar no site público">
+          <input type="checkbox" id="campo-coord-vis"><span>Visível no site</span>
+        </label>
+      </div>
+      </fieldset>
+      <p class="legenda-obrig">A foto de capa e as outras fotos tu adicionas no <b>Perfil</b>, logo depois de entrar.</p>
 
       <div class="check-label">
         <input type="checkbox" id="campo-termos" required>
         <label for="campo-termos" style="font-size:.82rem;cursor:pointer">
-          Li e aceito os <a href="#" style="color:var(--verde)">termos de uso</a> da plataforma
+          Li e aceito os <a href="termos.html" target="_blank" rel="noopener" style="color:var(--verde-texto)">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener" style="color:var(--verde-texto)">Política de Privacidade</a> <span class="obrig" title="Obrigatório">*</span>
         </label>
       </div>
 
@@ -127,5 +296,6 @@
 </div>
 
 <script type="module" src="../assets/js/cadastro.js"></script>
+<script type="module" src="../assets/js/aviso-armazenamento.js"></script>
 </body>
 </html>

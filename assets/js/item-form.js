@@ -1,6 +1,6 @@
 import { supabase } from './supabase.js'
-import { meuEmpreendimento, ligarBotaoSair } from './sessao.js'
-import { escapar } from './util.js'
+import { meuEmpreendimento, ligarBotaoSair, SITUACOES } from './sessao.js'
+import { escapar, mensagemErro, idsNatureza } from './util.js'
 
 const mnavSair = document.getElementById('mnav-sair-emp')
 if (mnavSair) {
@@ -16,6 +16,7 @@ let naturezaSelecionada = null
 let fotosExistentes = []
 let fotosNovas      = []
 let fotosRemover    = []
+let situacaoAtualItem = null
 
 function mostrarMensagem(msg, tipo = 'erro', persistente = false) {
   const el = document.getElementById('msg-topo')
@@ -122,17 +123,20 @@ function getTiposSelecionados() {
 }
 
 async function sincronizarTipos(idItem, tiposIds) {
+  const falhas = []
   const { error: delErr } = await supabase.from('item_tipo_de_item').delete().eq('id_item', idItem)
-  if (delErr) console.warn('Erro ao limpar tipos:', delErr.message)
+  if (delErr) { console.warn('Erro ao limpar tipos:', delErr.message); falhas.push('tipos: ' + delErr.message) }
 
   if (tiposIds.length > 0) {
     const rows = tiposIds.map(id_tipo => ({ id_item: idItem, id_tipo_de_item: id_tipo }))
     const { error: insErr } = await supabase.from('item_tipo_de_item').insert(rows)
-    if (insErr) console.warn('Erro ao inserir tipos:', insErr.message)
+    if (insErr) { console.warn('Erro ao inserir tipos:', insErr.message); falhas.push('tipos: ' + insErr.message) }
   }
+  return falhas
 }
 
 async function sincronizarFotos(idItem, empId) {
+  const falhas = []
   for (const idFoto of fotosRemover) {
     const { data: fotoRow } = await supabase
       .from('foto_item').select('url_imagem').eq('id', idFoto).single()
@@ -158,10 +162,12 @@ async function sincronizarFotos(idItem, empId) {
     const path = `itens/${empId}/${Date.now()}-${i}.${ext}`
     const { error: upErr } = await supabase.storage
       .from('fotos').upload(path, file, { upsert: true })
-    if (upErr) { console.warn('Erro upload foto:', upErr.message); continue }
+    if (upErr) { console.warn('Erro upload foto:', upErr.message); falhas.push(file.name + ': ' + upErr.message); continue }
     const { data: { publicUrl } } = supabase.storage.from('fotos').getPublicUrl(path)
-    await supabase.from('foto_item').insert({ id_item: idItem, url_imagem: publicUrl, seq: seqBase + i })
+    const { error: fotoErr } = await supabase.from('foto_item').insert({ id_item: idItem, url_imagem: publicUrl, seq: seqBase + i })
+    if (fotoErr) { console.warn('Erro ao registrar foto:', fotoErr.message); falhas.push(file.name + ': ' + fotoErr.message) }
   }
+  return falhas
 }
 
 async function init() {
@@ -170,6 +176,9 @@ async function init() {
 
   const { usuario: info, empreendimento: empDados } = dados
   const empId = empDados?.id
+
+  // Pausado, suspenso, recusado ou excluído: vai para a tela de status correspondente
+  if ([3, 4, 5, 6].includes(empDados?.id_situacao)) { window.location.href = SITUACOES[empDados.id_situacao].pagina; return }
 
   if (!empId) {
     document.querySelector('.app-content').innerHTML =
@@ -197,7 +206,10 @@ async function init() {
     .from('tipo_de_item').select('id, nome, id_natureza').order('id')
   tipos = tiposData || []
 
+  // data-natureza="1" é o botão Produto e "2" o botão Serviço. Troca pelos ids reais do banco.
+  const idsNat = await idsNatureza(supabase)
   document.querySelectorAll('.natureza-btn').forEach(btn => {
+    btn.dataset.natureza = String(btn.dataset.natureza === '2' ? idsNat.servico : idsNat.produto)
     btn.addEventListener('click', () => selecionarNatureza(parseInt(btn.dataset.natureza)))
   })
 
@@ -210,7 +222,7 @@ async function init() {
 
     const { data: item } = await supabase
       .from('item')
-      .select('id, nome, descricao, preco_atual, preco_atual_visivel, estoque, estoque_visivel, unidade, id_tipo, id_empreendimento')
+      .select('id, nome, descricao, preco_atual, preco_atual_visivel, estoque, estoque_visivel, unidade, id_tipo, id_empreendimento, id_situacao')
       .eq('id', itemId)
       .single()
 
@@ -223,10 +235,25 @@ async function init() {
     document.getElementById('item-nome').value = item.nome || ''
     document.getElementById('item-descricao').value = item.descricao || ''
     document.getElementById('item-preco').value = item.preco_atual || ''
-    document.getElementById('item-unidade').value = item.unidade || ''
+    const selUnd = document.getElementById('item-unidade')
+    const und = item.unidade || 'na'
+    // Valor antigo digitado à mão (ex.: "hora"): mantém como opção para não perder
+    if (![...selUnd.options].some(o => o.value === und)) selUnd.add(new Option(und, und))
+    selUnd.value = und
     document.getElementById('item-preco-vis').checked = item.preco_atual_visivel !== false
     document.getElementById('item-estoque').value = item.estoque ?? ''
     document.getElementById('item-estoque-vis').checked = !!item.estoque_visivel
+    situacaoAtualItem = item.id_situacao
+    const selSit = document.getElementById('item-situacao')
+    if ([2, 3, 6].includes(item.id_situacao)) {
+      selSit.value = String(item.id_situacao)
+    } else {
+      // Suspenso/recusado pela administração: o dono não altera o status
+      selSit.disabled = true
+      const aviso = document.getElementById('item-situacao-aviso')
+      aviso.textContent = 'Este item foi suspenso ou recusado pela administração. Entre em contato com a equipe da plataforma.'
+      aviso.style.display = ''
+    }
 
     const { data: fotosDB } = await supabase
       .from('foto_item').select('id, url_imagem, seq').eq('id_item', itemId).order('seq')
@@ -293,10 +320,15 @@ async function init() {
       preco_atual_visivel: precoVal > 0 && document.getElementById('item-preco-vis').checked,
       estoque:             Math.max(0, parseInt(document.getElementById('item-estoque').value, 10) || 0),
       estoque_visivel:     document.getElementById('item-estoque-vis').checked,
-      unidade:             document.getElementById('item-unidade').value.trim() || null,
+      unidade:             document.getElementById('item-unidade').value.trim() || 'na',
       id_tipo:             tiposIds[0],
       id_natureza:         naturezaSelecionada,
       id_empreendimento:   empId
+    }
+
+    // Só o status que o dono controla (Disponível/Indisponível) vai no envio
+    if (!itemId || [2, 3].includes(situacaoAtualItem)) {
+      payload.id_situacao = parseInt(document.getElementById('item-situacao').value, 10)
     }
 
     let err = null
@@ -306,21 +338,26 @@ async function init() {
       const { error } = await supabase.from('item').update(payload).eq('id', itemId).eq('id_empreendimento', empId)
       err = error
     } else {
-      payload.id_situacao = 2
       const { data: novoItem, error } = await supabase.from('item').insert(payload).select('id').single()
       err = error
       if (!err) idItemSalvo = novoItem.id
     }
 
     if (err) {
-      mostrarMensagem('Não foi possível salvar: ' + err.message, 'erro', true)
+      mostrarMensagem(mensagemErro(err, 'Não foi possível salvar o item.'), 'erro', true)
       btn.disabled = false
       btn.textContent = 'Salvar item'
       return
     }
 
-    await sincronizarTipos(idItemSalvo, tiposIds)
-    await sincronizarFotos(idItemSalvo, empId)
+    const falhasTipos = await sincronizarTipos(idItemSalvo, tiposIds)
+    const falhasFotos = await sincronizarFotos(idItemSalvo, empId)
+    const falhas = [...falhasTipos, ...falhasFotos]
+
+    // O item já foi salvo. Se algo secundário falhou, avisa antes de sair (nada some em silêncio).
+    if (falhas.length) {
+      alert('O item foi salvo, mas houve problema em: \n- ' + falhas.join('\n- ') + '\n\nAbra o item para editar e tentar de novo.')
+    }
 
     window.location.href = 'itens.html'
   })

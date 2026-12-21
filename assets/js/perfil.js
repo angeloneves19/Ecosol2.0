@@ -1,6 +1,9 @@
 import { supabase } from './supabase.js'
-import { meuEmpreendimento, ligarBotaoSair } from './sessao.js'
-import { escapar } from './util.js'
+import { meuEmpreendimento, ligarBotaoSair, SITUACOES } from './sessao.js'
+import {
+  escapar, mensagemErro, apenasDigitos, mascaraTelefone, mascaraCep, mascaraDocumento, tipoDocumento,
+  ligarMascara, lerCoordenadas, formatarCoordenadas, normalizarSite, normalizarRede
+} from './util.js'
 
 const mnavSair = document.getElementById('mnav-sair-emp')
 if (mnavSair) {
@@ -10,31 +13,150 @@ if (mnavSair) {
   })
 }
 
-function formatarCep(valor) {
-  return valor.replace(/\D/g, '').replace(/^(\d{5})(\d)/, '$1-$2').slice(0, 9)
+const formatarCep = mascaraCep
+
+// ── Endereços (vários, cada um com "visível") ───────────────────────────────
+const listaEnd = document.getElementById('lista-enderecos')
+let idsEnderecosCarregados = []
+
+function criarCartaoEndereco(end) {
+  const card = document.createElement('div')
+  card.className = 'form-grupo end-card'
+  card.style.cssText = 'border:1px solid var(--borda,#ddd);border-radius:8px;padding:12px;margin-bottom:10px'
+  if (end && end.id) card.dataset.id = end.id
+  // Template estático: nenhum dado do usuário entra aqui, os valores vão por .value
+  card.innerHTML = `
+    <div class="form-grid">
+      <div class="campo"><label>CEP</label>
+        <input type="text" class="end-cep" placeholder="00000-000" maxlength="9" inputmode="numeric" autocomplete="postal-code"></div>
+      <div class="campo"><label>Cidade</label>
+        <input type="text" class="end-cidade" placeholder="Viamão"></div>
+    </div>
+    <div class="form-grid" style="grid-template-columns:2fr 1fr">
+      <div class="campo"><label>Rua</label>
+        <input type="text" class="end-rua" placeholder="Nome da rua"></div>
+      <div class="campo"><label>Número</label>
+        <input type="text" class="end-numero" placeholder="123"></div>
+    </div>
+    <div class="form-grid">
+      <div class="campo"><label>Complemento</label>
+        <input type="text" class="end-complemento" placeholder="Apto, bloco, sala…"></div>
+      <div class="campo"><label>Bairro</label>
+        <input type="text" class="end-bairro" placeholder="Bairro"></div>
+    </div>
+    <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
+      <div class="campo"><label>Coordenadas do Google Maps</label>
+        <input type="text" class="end-coord" placeholder="-30.0808, -51.0219" autocomplete="off"></div>
+      <label class="campo-check" title="Mostrar o ponto no mapa do site">
+        <input type="checkbox" class="end-coord-vis"><span>Visível no site</span>
+      </label>
+    </div>
+    <div class="form-grid" style="grid-template-columns:1fr 1fr auto;align-items:end;gap:8px">
+      <div class="campo"><label>UF</label>
+        <input type="text" class="end-uf" placeholder="RS" maxlength="2" style="text-transform:uppercase"></div>
+      <label class="campo-check" title="Exibir este endereço no site">
+        <input type="checkbox" class="end-visivel"><span>Visível no site</span>
+      </label>
+      <button type="button" class="botao perigo pequeno end-remover">Remover</button>
+    </div>`
+  const q = s => card.querySelector(s)
+  q('.end-cep').value         = end?.cep ? formatarCep(end.cep) : ''
+  q('.end-cidade').value      = end?.cidade || ''
+  q('.end-rua').value         = end?.rua || ''
+  q('.end-numero').value      = end?.numero || ''
+  q('.end-complemento').value = end?.complemento || ''
+  q('.end-bairro').value      = end?.bairro || ''
+  q('.end-uf').value          = end?.uf || ''
+  q('.end-visivel').checked   = end ? end.visivel !== false : true
+  q('.end-coord').value       = formatarCoordenadas(end?.latitude, end?.longitude)
+  q('.end-coord-vis').checked = end ? end.coordenadas_visivel === true : false
+
+  q('.end-cep').addEventListener('input', e => { e.target.value = formatarCep(e.target.value) })
+  q('.end-cep').addEventListener('blur', async e => {
+    const limpo = e.target.value.replace(/\D/g, '')
+    if (limpo.length !== 8) return
+    try {
+      const r = await fetch(`https://viacep.com.br/ws/${limpo}/json/`)
+      const d = await r.json()
+      if (d.erro) return
+      q('.end-rua').value    = d.logradouro || ''
+      q('.end-bairro').value = d.bairro     || ''
+      q('.end-cidade').value = d.localidade || ''
+      q('.end-uf').value     = d.uf         || ''
+      q('.end-numero').focus()
+    } catch {}
+  })
+  q('.end-remover').addEventListener('click', () => card.remove())
+  return card
 }
 
-async function buscarCep(cep) {
-  const limpo = cep.replace(/\D/g, '')
-  if (limpo.length !== 8) return
-  try {
-    const r = await fetch(`https://viacep.com.br/ws/${limpo}/json/`)
-    const d = await r.json()
-    if (d.erro) return
-    document.getElementById('emp-rua').value         = d.logradouro || ''
-    document.getElementById('emp-bairro').value      = d.bairro     || ''
-    document.getElementById('emp-cidade').value      = d.localidade || ''
-    document.getElementById('emp-uf').value          = d.uf         || ''
-    document.getElementById('emp-numero').focus()
-  } catch {}
+function preencherEnderecos(lista) {
+  listaEnd.innerHTML = ''
+  ;(lista || []).forEach(e => listaEnd.appendChild(criarCartaoEndereco(e)))
+  if (!(lista || []).length) listaEnd.appendChild(criarCartaoEndereco(null))
+  idsEnderecosCarregados = (lista || []).map(e => e.id)
 }
 
-document.getElementById('emp-cep').addEventListener('input', e => {
-  e.target.value = formatarCep(e.target.value)
+document.getElementById('btn-add-endereco').addEventListener('click', () => {
+  const c = criarCartaoEndereco(null)
+  listaEnd.appendChild(c)
+  c.querySelector('.end-cep').focus()
 })
-document.getElementById('emp-cep').addEventListener('blur', e => {
-  buscarCep(e.target.value)
-})
+
+function lerEnderecos(empId) {
+  const lista = []
+  listaEnd.querySelectorAll('.end-card').forEach(card => {
+    const q = s => card.querySelector(s)
+    const cep = q('.end-cep').value.replace(/\D/g, '') || null
+    const rua = q('.end-rua').value.trim() || null
+    if (!rua && !cep) return // cartão vazio é ignorado
+    const coord = lerCoordenadas(q('.end-coord').value)
+    if (coord === 'invalido') {
+      q('.end-coord').focus()
+      throw new Error('Não entendi as coordenadas de um dos endereços. Copie do Google Maps no formato -30.0808, -51.0219.')
+    }
+    lista.push({
+      id: card.dataset.id ? Number(card.dataset.id) : null,
+      dados: {
+        id_empreendimento: empId,
+        cep, rua,
+        numero:      q('.end-numero').value.trim() || null,
+        complemento: q('.end-complemento').value.trim() || null,
+        bairro:      q('.end-bairro').value.trim() || null,
+        cidade:      q('.end-cidade').value.trim() || null,
+        uf:          q('.end-uf').value.trim().toUpperCase().slice(0, 2) || null,
+        visivel:     q('.end-visivel').checked,
+        latitude:    coord ? coord.lat : null,
+        longitude:   coord ? coord.lng : null,
+        coordenadas_visivel: q('.end-coord-vis').checked
+      }
+    })
+  })
+  return lista
+}
+
+// Sincroniza com o banco: atualiza os existentes, cria os novos, apaga os removidos
+async function salvarEnderecos(empId, novos) {
+  const idsMantidos = novos.filter(n => n.id).map(n => n.id)
+  const erros = []
+
+  for (const id of idsEnderecosCarregados.filter(id => !idsMantidos.includes(id))) {
+    const { error } = await supabase.from('endereco').delete().eq('id', id).eq('id_empreendimento', empId)
+    if (error) erros.push(mensagemErro(error, 'Endereço'))
+  }
+  for (let i = 0; i < novos.length; i++) {
+    const payload = { ...novos[i].dados, seq: i + 1 }
+    const { error } = novos[i].id
+      ? await supabase.from('endereco').update(payload).eq('id', novos[i].id).eq('id_empreendimento', empId)
+      : await supabase.from('endereco').insert(payload)
+    if (error) erros.push(mensagemErro(error, 'Endereço'))
+  }
+
+  const { data: refeitos } = await supabase
+    .from('endereco').select('*').eq('id_empreendimento', empId).order('seq')
+  preencherEnderecos(refeitos)
+  return erros
+}
 
 async function init() {
   const dados = await meuEmpreendimento()
@@ -44,6 +166,9 @@ async function init() {
   }
 
   const { usuario: info, empreendimento: emp } = dados
+
+  // Suspenso, recusado ou excluído não edita o perfil (pausado pode, para reativar)
+  if ([4, 5, 6].includes(emp.id_situacao)) { window.location.href = SITUACOES[emp.id_situacao].pagina; return }
 
   const nome = info?.nome || info?.email || '?'
   document.getElementById('topo-nome').textContent = nome
@@ -96,25 +221,64 @@ async function init() {
     document.getElementById('emp-telefone3-vis').checked = !!emp.telefone3_visivel
     document.getElementById('emp-razao-social').value  = emp.razao_social || ''
     document.getElementById('emp-razao-social-vis').checked = !!emp.razao_social_visivel
+    document.getElementById('emp-email').value         = emp.email || ''
+    document.getElementById('emp-email-vis').checked   = !!emp.email_visivel
+    document.getElementById('emp-documento').value     = emp.cpf || emp.cnpj || ''
+    document.getElementById('emp-documento-vis').checked = emp.cpf ? !!emp.cpf_visivel : !!emp.cnpj_visivel
+    document.getElementById('emp-fantasia').value      = emp.nome_fantasia || ''
+    document.getElementById('emp-fantasia-vis').checked = !!emp.nome_fantasia_visivel
+    document.getElementById('emp-site').value          = emp.site || ''
+    document.getElementById('emp-site-vis').checked    = !!emp.site_visivel
+    document.getElementById('emp-facebook').value      = emp.facebook || ''
+    document.getElementById('emp-facebook-vis').checked = !!emp.facebook_visivel
+    document.getElementById('emp-instagram').value     = emp.instagram || ''
+    document.getElementById('emp-instagram-vis').checked = !!emp.instagram_visivel
   }
 
+  // Máscaras (aplicadas também ao que já veio do banco)
+  ;['emp-whatsapp1', 'emp-whatsapp2', 'emp-whatsapp3', 'emp-telefone', 'emp-telefone2', 'emp-telefone3']
+    .forEach(id => ligarMascara(document.getElementById(id), mascaraTelefone))
+  ligarMascara(document.getElementById('emp-documento'), mascaraDocumento)
+
   if (empId) {
-    const { data: end } = await supabase
+    const { data: ends, error: erroEnd } = await supabase
       .from('endereco')
       .select('*')
       .eq('id_empreendimento', empId)
-      .eq('seq', 1)
-      .maybeSingle()
+      .order('seq')
+    if (erroEnd) console.error('Erro ao carregar endereços:', erroEnd)
+    preencherEnderecos(ends)
+  }
 
-    if (end) {
-      document.getElementById('emp-cep').value         = end.cep          ? formatarCep(end.cep) : ''
-      document.getElementById('emp-rua').value         = end.rua          || ''
-      document.getElementById('emp-numero').value      = end.numero       || ''
-      document.getElementById('emp-complemento').value = end.complemento  || ''
-      document.getElementById('emp-bairro').value      = end.bairro       || ''
-      document.getElementById('emp-cidade').value      = end.cidade       || ''
-      document.getElementById('emp-uf').value          = end.uf           || ''
-    }
+  // ── Pausar / reativar o cadastro (só quando está ativo ou pausado) ─────────
+  const blocoPausa = document.getElementById('bloco-pausa')
+  const btnPausa = document.getElementById('btn-pausa')
+  let situacaoAtual = emp?.id_situacao
+  function desenharPausa() {
+    if (situacaoAtual !== 2 && situacaoAtual !== 3) { blocoPausa.style.display = 'none'; return }
+    blocoPausa.style.display = ''
+    const pausado = situacaoAtual === 3
+    document.getElementById('pausa-texto').textContent = pausado
+      ? 'Seu cadastro está pausado: os itens não aparecem na busca. Nada foi apagado.'
+      : 'Use em férias ou períodos sem produção. Os itens somem da busca até você reativar. Nada é apagado.'
+    btnPausa.textContent = pausado ? 'Reativar cadastro' : 'Pausar cadastro'
+  }
+  if (empId) {
+    desenharPausa()
+    btnPausa.addEventListener('click', async () => {
+      const pausar = situacaoAtual === 2
+      if (pausar && !confirm('Pausar o cadastro? Seus itens deixam de aparecer na busca até você reativar.')) return
+      btnPausa.disabled = true
+      const { data, error } = await supabase.rpc('pausar_meu_empreendimento', { p_pausar: pausar })
+      btnPausa.disabled = false
+      if (error || !data?.ok) {
+        alert(error ? mensagemErro(error, 'Não foi possível alterar o cadastro.') : data.mensagem)
+        return
+      }
+      situacaoAtual = data.id_situacao
+      // Pausou: a área do empreendedor passa a mostrar só a tela de pausa
+      window.location.href = pausar ? 'status-pausado.html' : 'painel.html'
+    })
   }
 
   document.getElementById('btn-trocar-foto').addEventListener('click', () =>
@@ -126,7 +290,7 @@ async function init() {
     const ext = file.name.split('.').pop()
     const path = `empreendimentos/${empId}/logo.${ext}`
     const { error } = await supabase.storage.from('fotos').upload(path, file, { upsert: true })
-    if (error) { alert('Erro ao enviar foto: ' + error.message); return }
+    if (error) { alert(mensagemErro(error, 'Não foi possível enviar a foto.')); return }
     const { data: { publicUrl } } = supabase.storage.from('fotos').getPublicUrl(path)
     await supabase.from('empreendimento').update({ foto_url: publicUrl }).eq('id', empId)
     document.getElementById('emp-foto-preview').innerHTML =
@@ -140,6 +304,28 @@ async function init() {
 
     const novoNome = document.getElementById('campo-nome').value.trim()
     const { error: eu } = await supabase.from('usuario').update({ nome: novoNome }).eq('id', info.id)
+
+    let enderecosLidos = []
+    let docTipo = null
+    if (empId) {
+      // Valida tudo ANTES de gravar qualquer coisa
+      const valor = id => document.getElementById(id).value.trim()
+      try {
+        docTipo = tipoDocumento(valor('emp-documento'))
+        if (docTipo === 'invalido') throw new Error('O CPF deve ter 11 números e o CNPJ, 14.')
+        for (const id of ['emp-whatsapp1', 'emp-whatsapp2', 'emp-whatsapp3', 'emp-telefone', 'emp-telefone2', 'emp-telefone3']) {
+          const n = apenasDigitos(valor(id)).length
+          if (n && (n < 10 || n > 11)) throw new Error('Confira o telefone: use DDD + número, por exemplo (51) 99999-0000.')
+        }
+        if (!valor('emp-nome')) throw new Error('O nome do empreendimento não pode ficar vazio.')
+        enderecosLidos = lerEnderecos(empId)
+      } catch (err) {
+        alert(err.message)
+        btn.disabled = false
+        btn.textContent = 'Salvar alterações'
+        return
+      }
+    }
 
     if (empId) {
       const { error: ee } = await supabase.from('empreendimento').update({
@@ -159,44 +345,36 @@ async function init() {
         telefone3:            document.getElementById('emp-telefone3').value.trim(),
         telefone3_visivel:    document.getElementById('emp-telefone3-vis').checked,
         razao_social:         document.getElementById('emp-razao-social').value.trim(),
-        razao_social_visivel: document.getElementById('emp-razao-social-vis').checked
+        razao_social_visivel: document.getElementById('emp-razao-social-vis').checked,
+        email:                document.getElementById('emp-email').value.trim(),
+        email_visivel:        document.getElementById('emp-email-vis').checked,
+        cpf:                  docTipo === 'cpf'  ? document.getElementById('emp-documento').value.trim() : '',
+        cnpj:                 docTipo === 'cnpj' ? document.getElementById('emp-documento').value.trim() : '',
+        cpf_visivel:          docTipo === 'cpf'  ? document.getElementById('emp-documento-vis').checked : false,
+        cnpj_visivel:         docTipo === 'cnpj' ? document.getElementById('emp-documento-vis').checked : false,
+        nome_fantasia:        document.getElementById('emp-fantasia').value.trim(),
+        nome_fantasia_visivel: document.getElementById('emp-fantasia-vis').checked,
+        site:                 normalizarSite(document.getElementById('emp-site').value),
+        site_visivel:         document.getElementById('emp-site-vis').checked,
+        facebook:             normalizarRede(document.getElementById('emp-facebook').value, 'https://facebook.com/'),
+        facebook_visivel:     document.getElementById('emp-facebook-vis').checked,
+        instagram:            normalizarRede(document.getElementById('emp-instagram').value, 'https://instagram.com/'),
+        instagram_visivel:    document.getElementById('emp-instagram-vis').checked
       }).eq('id', empId)
 
       if (ee) {
-        alert('Erro ao salvar empreendimento: ' + ee.message)
+        alert(mensagemErro(ee, 'Não foi possível salvar o empreendimento.'))
         btn.disabled = false
         btn.textContent = 'Salvar alterações'
         return
       }
 
-      const cep         = document.getElementById('emp-cep').value.replace(/\D/g, '') || null
-      const rua         = document.getElementById('emp-rua').value.trim() || null
-      const numero      = document.getElementById('emp-numero').value.trim() || null
-      const complemento = document.getElementById('emp-complemento').value.trim() || null
-      const bairro      = document.getElementById('emp-bairro').value.trim() || null
-      const cidade      = document.getElementById('emp-cidade').value.trim() || null
-      const uf          = document.getElementById('emp-uf').value.trim().toUpperCase() || null
-
-      if (rua || cep) {
-        const payload = { id_empreendimento: empId, seq: 1, cep, rua, numero, complemento, bairro, cidade, uf }
-
-        const { data: endExist } = await supabase
-          .from('endereco')
-          .select('id')
-          .eq('id_empreendimento', empId)
-          .eq('seq', 1)
-          .maybeSingle()
-
-        if (endExist) {
-          await supabase.from('endereco').update(payload).eq('id', endExist.id)
-        } else {
-          await supabase.from('endereco').insert(payload)
-        }
-      }
+      const errosEnd = await salvarEnderecos(empId, enderecosLidos)
+      if (errosEnd.length) alert('Alguns endereços não foram salvos: ' + errosEnd.join('; '))
     }
 
     if (eu) {
-      alert('Erro ao salvar perfil: ' + eu.message)
+      alert(mensagemErro(eu, 'Não foi possível salvar o perfil.'))
     } else {
       const msgDiv = document.getElementById('msg-topo')
       msgDiv.innerHTML = '<div class="aviso ok"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Perfil atualizado com sucesso!</div>'
@@ -208,11 +386,171 @@ async function init() {
   })
 }
 
-document.getElementById('btn-excluir-conta')?.addEventListener('click', () => {
+// ── LGPD: baixar meus dados (art. 18, II e V) ────────────────────────────────
+function avisoTopo(html, tipo = 'warn') {
   const msgDiv = document.getElementById('msg-topo')
-  msgDiv.innerHTML = '<div class="aviso warn">Para solicitar a exclusão da sua conta, entre em contato com a administração da plataforma.</div>'
+  msgDiv.innerHTML = ''
+  const d = document.createElement('div')
+  d.className = 'aviso ' + tipo
+  d.setAttribute('role', tipo === 'ok' ? 'status' : 'alert')
+  d.textContent = html
+  msgDiv.append(d)
   msgDiv.style.display = 'block'
   msgDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+}
+
+document.getElementById('btn-baixar-dados')?.addEventListener('click', async () => {
+  const btn = document.getElementById('btn-baixar-dados')
+  btn.disabled = true
+  try {
+    const dados = await meuEmpreendimento()
+    if (!dados) throw new Error('Faça login de novo.')
+    const emp = dados.empreendimento
+    const pacote = {
+      gerado_em: new Date().toISOString(),
+      observacao: 'Cópia dos dados da tua conta na Rede Solidária Viamão (LGPD, art. 18). A senha não é guardada por nós em texto: fica criptografada no serviço de login.',
+      usuario: dados.usuario,
+      empreendimento: emp,
+      enderecos: [], itens: [], fotos_dos_itens: []
+    }
+    if (emp) {
+      const { data: ends } = await supabase.from('endereco').select('*').eq('id_empreendimento', emp.id)
+      const { data: itens } = await supabase.from('item').select('*').eq('id_empreendimento', emp.id)
+      pacote.enderecos = ends || []
+      pacote.itens = itens || []
+      const ids = pacote.itens.map(i => i.id)
+      if (ids.length) {
+        const { data: fotos } = await supabase.from('foto_item').select('*').in('id_item', ids)
+        pacote.fotos_dos_itens = fotos || []
+      }
+    }
+    const blob = new Blob([JSON.stringify(pacote, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'meus-dados-rede-solidaria-viamao.json'
+    document.body.append(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    avisoTopo('Arquivo gerado. Confira a pasta de downloads.', 'ok')
+  } catch (e) {
+    avisoTopo(mensagemErro(e, 'Não foi possível gerar o arquivo.'))
+  } finally {
+    btn.disabled = false
+  }
+})
+
+// ── LGPD: excluir minha conta e meus dados (art. 18, VI) ────────────────────
+const painelExcluir = document.getElementById('painel-excluir')
+const btnExcluir = document.getElementById('btn-excluir-conta')
+
+function abrirPainelExcluir(abrir) {
+  painelExcluir.hidden = !abrir
+  painelExcluir.style.display = abrir ? 'flex' : 'none'
+  btnExcluir.setAttribute('aria-expanded', String(abrir))
+  if (abrir) document.getElementById('confirma-excluir').focus()
+  else btnExcluir.focus()
+}
+btnExcluir?.addEventListener('click', () => abrirPainelExcluir(painelExcluir.hidden))
+document.getElementById('btn-excluir-cancelar')?.addEventListener('click', () => abrirPainelExcluir(false))
+
+// Apaga do Storage tudo que está nas pastas do empreendimento. O Supabase proíbe
+// apagar arquivos por SQL, então isso é feito aqui, ANTES da função do banco.
+async function apagarArquivosDoEmpreendimento(empId) {
+  const bucket = supabase.storage.from('fotos')
+  for (const pasta of [`itens/${empId}`, `empreendimentos/${empId}`]) {
+    for (let rodada = 0; rodada < 50; rodada++) {
+      const { data, error } = await bucket.list(pasta, { limit: 100 })
+      if (error || !data || !data.length) break
+      const caminhos = data.filter(o => o.id).map(o => `${pasta}/${o.name}`)
+      if (!caminhos.length) break
+      const { error: errRem } = await bucket.remove(caminhos)
+      if (errRem) throw errRem
+    }
+  }
+}
+
+document.getElementById('btn-excluir-confirmar')?.addEventListener('click', async () => {
+  const campo = document.getElementById('confirma-excluir')
+  if (campo.value.trim().toUpperCase() !== 'EXCLUIR') {
+    avisoTopo('Digite EXCLUIR (em maiúsculas) para confirmar.')
+    campo.focus()
+    return
+  }
+  const btn = document.getElementById('btn-excluir-confirmar')
+  btn.disabled = true
+  try {
+    const dados = await meuEmpreendimento()
+    const emp = dados?.empreendimento
+    // Suspenso (4) ou recusado (5): a exclusão passa pela administração.
+    // Conferimos ANTES de apagar as fotos; o banco confere de novo (é ele quem manda).
+    if (emp && [4, 5].includes(emp.id_situacao)) {
+      avisoTopo('Este cadastro está suspenso ou recusado. Para excluir os teus dados, escreve ao encarregado de dados (veja a Política de Privacidade).')
+      return
+    }
+    if (emp) await apagarArquivosDoEmpreendimento(emp.id)
+    const { data, error } = await supabase.rpc('excluir_minha_conta')
+    if (error) throw error
+    if (!data?.ok) { avisoTopo(data?.mensagem || 'Não foi possível excluir a conta.'); return }
+    try { await supabase.auth.signOut({ scope: 'local' }) } catch (_) {}
+    window.location.href = '../index.html?conta=excluida'
+  } catch (e) {
+    avisoTopo(mensagemErro(e, 'Não foi possível excluir a conta. Nada foi perdido além, talvez, de algumas fotos. Tente de novo.'))
+  } finally {
+    btn.disabled = false
+  }
+})
+
+// ── Trocar senha (logado) ───────────────────────────────────────────────────
+// Pede a senha ATUAL e confere de verdade antes de trocar: se alguém pegar um
+// computador deixado logado, não consegue trancar o dono para fora da conta.
+document.getElementById('btn-trocar-senha')?.addEventListener('click', async () => {
+  const btn = document.getElementById('btn-trocar-senha')
+  const msg = document.getElementById('msg-senha')
+  const atual = document.getElementById('senha-atual').value
+  const nova  = document.getElementById('senha-nova').value
+  const nova2 = document.getElementById('senha-nova2').value
+  const mostrar = (texto, tipo) => {
+    msg.innerHTML = ''
+    const d = document.createElement('div')
+    d.className = 'aviso ' + tipo
+    d.textContent = texto
+    msg.appendChild(d)
+    msg.style.display = 'block'
+  }
+
+  if (!atual) return mostrar('Digite a senha atual.', 'bad')
+  if (nova.length < 8) return mostrar('A nova senha precisa ter pelo menos 8 caracteres.', 'bad')
+  if (nova !== nova2) return mostrar('As senhas novas não coincidem.', 'bad')
+  if (nova === atual) return mostrar('A nova senha precisa ser diferente da atual.', 'bad')
+
+  btn.disabled = true
+  btn.textContent = 'Trocando…'
+  try {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user?.email) return mostrar('Sessão expirada. Entre de novo e tente outra vez.', 'bad')
+
+    const { error: erroAtual } = await supabase.auth.signInWithPassword({ email: user.email, password: atual })
+    if (erroAtual) return mostrar('A senha atual não confere.', 'bad')
+
+    const { error } = await supabase.auth.updateUser({ password: nova })
+    if (error) {
+      console.error(error)
+      return mostrar(/weak|short|least/i.test(error.message || '')
+        ? 'Essa senha é fraca demais. Misture letras e números.'
+        : 'Não foi possível trocar a senha agora. Tente de novo em instantes.', 'bad')
+    }
+    // Encerra as OUTRAS sessões desta conta (outros aparelhos/navegadores)
+    await supabase.auth.signOut({ scope: 'others' }).catch(() => {})
+    document.getElementById('senha-atual').value = ''
+    document.getElementById('senha-nova').value = ''
+    document.getElementById('senha-nova2').value = ''
+    mostrar('Senha trocada. Os outros aparelhos conectados foram desconectados.', 'ok')
+  } finally {
+    btn.disabled = false
+    btn.textContent = 'Trocar senha'
+  }
 })
 
 init()

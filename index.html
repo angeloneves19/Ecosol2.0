@@ -2,21 +2,23 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Trama Viamão — Economia Solidária</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <script src="assets/js/tema.js"></script>
 </head>
 <body>
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-<div class="tema-wrapper" aria-label="Tema">
-  <label title="Claro"><input type="radio" name="tema" id="tema-claro">
+<aside class="tema-wrapper" aria-label="Aparência do site">
+  <label title="Claro"><input type="radio" name="tema" id="tema-claro" aria-label="Tema claro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
   </label>
-  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro">
+  <label title="Escuro"><input type="radio" name="tema" id="tema-escuro" aria-label="Tema escuro">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
   </label>
-</div>
+</aside>
 
 <header class="topo">
   <a href="index.html" class="topo-marca">
@@ -29,8 +31,8 @@
     <span>Rede Solidária<br>Viamão</span>
   </a>
   <nav class="topo-nav">
-    <a href="index.html" aria-current="page">Explorar</a>
-    <a href="index.html#empreendimentos">Empreendimentos</a>
+    <a href="index.html#produtos" id="nav-produtos" aria-current="page">Produtos</a>
+    <a href="index.html#empreendimentos" id="nav-empreendimentos">Empreendimentos</a>
     <a href="index.html#sobre">Sobre</a>
     <a href="index.html#como-funciona">Como Funciona</a>
     <a href="index.html#contato">Contato</a>
@@ -55,7 +57,7 @@
       </button>
     </div>
     <nav class="menu-mobile-nav">
-      <a href="index.html">Explorar</a>
+      <a href="index.html#produtos">Produtos</a>
       <a href="index.html#empreendimentos">Empreendimentos</a>
       <a href="index.html#sobre">Sobre</a>
       <a href="index.html#como-funciona">Como Funciona</a>
@@ -68,11 +70,10 @@
   </div>
 </div>
 
+<main id="conteudo" tabindex="-1">
 <section class="hero">
   <div class="hero-carrossel" id="hero-carrossel">
-    <div class="hero-slide ativo"
-         style="background-image:url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1400&q=80')">
-    </div>
+    <div class="hero-slide hero-slide-padrao ativo"></div>
   </div>
   <div class="hero-overlay"></div>
   <div class="hero-inner">
@@ -89,10 +90,8 @@
       </div>
 
       <div class="hero-tags" id="hero-tags">
-        <span class="hero-tag" id="tag-produtos">Produtos</span>
-        <span class="hero-tag" id="tag-servicos">Serviços</span>
-        <span class="hero-tag" id="tag-categorias">Categorias ▾</span>
-        <span class="hero-tag" id="tag-resultados">Localização ▾</span>
+        <button type="button" class="hero-tag" id="tag-produtos" aria-pressed="false">Produtos</button>
+        <button type="button" class="hero-tag" id="tag-servicos" aria-pressed="false">Serviços</button>
       </div>
     </div>
   </div>
@@ -121,12 +120,12 @@
   </div>
 </div>
 
-<!-- Seção de destaque removida — categorias ficam só no dropdown do hero -->
 
+<span id="produtos" aria-hidden="true" style="display:block;height:0;overflow:hidden;scroll-margin-top:80px"></span>
 <span id="empreendimentos" aria-hidden="true" style="display:block;height:0;overflow:hidden;scroll-margin-top:80px"></span>
 <span id="secao-categorias" aria-hidden="true" style="display:block;height:0;overflow:hidden;scroll-margin-top:80px"></span>
 
-<main style="max-width:1300px;margin:0 auto;width:100%">
+<div style="max-width:1300px;margin:0 auto;width:100%">
   <section class="secao" id="secao-resultados">
     <div class="secao-header">
       <div>
@@ -139,11 +138,21 @@
       </a>
     </div>
 
+    <div class="abas-resultado" role="tablist" aria-label="O que mostrar">
+      <button type="button" role="tab" id="aba-itens" class="aba-res ativa" aria-selected="true">Todos</button>
+      <button type="button" role="tab" id="aba-produtos" class="aba-res" aria-selected="false" tabindex="-1">Produtos</button>
+      <button type="button" role="tab" id="aba-servicos" class="aba-res" aria-selected="false" tabindex="-1">Serviços</button>
+      <button type="button" role="tab" id="aba-emps" class="aba-res" aria-selected="false" tabindex="-1">Empreendimentos</button>
+    </div>
+
+    <div id="filtro-tipos" class="chips-tipos" hidden aria-label="Filtrar por tipo"></div>
+
     <div id="grade" style="min-height:200px">
       <div class="loading-wrap"><div class="spinner"></div></div>
     </div>
+    <div id="grade-emps" class="grade" style="min-height:200px" hidden></div>
   </section>
-</main>
+</div>
 
 <div class="banner-ecosol" id="sobre" style="scroll-margin-top:72px">
   <div>
@@ -163,17 +172,17 @@
       <div class="como-step">
         <div class="como-num">1</div>
         <h3>Cadastre seu empreendimento</h3>
-        <p>Preencha o formulário com as informações do seu negócio. É rápido, gratuito e leva menos de 5 minutos.</p>
+        <p>Preencha o formulário com as informações do seu negócio. O cadastro passa por análise da equipe antes de aparecer no site.</p>
       </div>
       <div class="como-step">
         <div class="como-num">2</div>
         <h3>Aguarde a aprovação</h3>
-        <p>A equipe do IFRS Campus Viamão revisa o cadastro. Você recebe uma confirmação por e-mail assim que for aprovado.</p>
+        <p>A equipe do IFRS Campus Viamão revisa o cadastro. Depois da aprovação, é só entrar na Área do empreendedor para cadastrar seus itens.</p>
       </div>
       <div class="como-step">
         <div class="como-num">3</div>
         <h3>Apareça para a comunidade</h3>
-        <p>Seu empreendimento fica visível para toda Viamão. Adicione produtos, serviços, fotos e informações de contato.</p>
+        <p>Depois de aprovado, seu empreendimento aparece no site. Adicione produtos, serviços, fotos e informações de contato.</p>
       </div>
     </div>
   </div>
@@ -209,6 +218,7 @@
     </div>
   </div>
 </section>
+</main>
 
 <footer class="rodape">
   <div class="rodape-inner">
@@ -238,6 +248,7 @@
   </div>
   <div class="rodape-bottom">
     <span>© 2026 Trama Viamão — IFRS Viamão</span>
+    <span><a href="pages/privacidade.html">Privacidade</a> · <a href="pages/termos.html">Termos de uso</a> · <a href="pages/cookies.html">Cookies</a></span>
     <span>Feito com ♥ para a comunidade</span>
   </div>
 
@@ -277,19 +288,9 @@
 
 </footer>
 
-<!-- Dropdown Categorias — populado por home.js -->
-<div id="dropdown-cats" class="filtro-dropdown" hidden aria-label="Filtrar por categoria">
-  <div class="filtro-dropdown-titulo">Categorias</div>
-  <div class="filtro-dropdown-lista" id="dropdown-cats-lista"></div>
-</div>
-
-<!-- Dropdown Localização — populado por home.js -->
-<div id="dropdown-loc" class="filtro-dropdown" hidden aria-label="Filtrar por bairro">
-  <div class="filtro-dropdown-titulo">Bairro</div>
-  <div class="filtro-dropdown-lista" id="dropdown-loc-lista"></div>
-</div>
-
 <script type="module" src="assets/js/busca.js"></script>
 <script type="module" src="assets/js/home.js"></script>
+<script type="module" src="assets/js/home-secoes.js"></script>
+<script type="module" src="assets/js/aviso-armazenamento.js"></script>
 </body>
 </html>

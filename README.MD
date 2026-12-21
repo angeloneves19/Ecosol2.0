@@ -9,7 +9,7 @@
 **Plataforma de divulgação e venda dos empreendedores locais que comercializam no IFRS Viamão.**
 Quem produz ganha visibilidade além do dia de feira. Quem mora perto encontra e fecha negócio direto com quem faz.
 
-[🔍 Abrir a busca](index.html) · [🗺️ Mapa de telas](pages/telas.html)
+[🔍 Abrir a busca](index.html)
 
 </div>
 
@@ -38,50 +38,23 @@ A Trama Viamão reúne esse catálogo e devolve a negociação para as pessoas. 
 
 > ⚠️ **A venda acontece, só que entre as pessoas.** A plataforma mostra o item, mostra quem faz, entrega o contato e sai do caminho. Preço, forma de pagamento, entrega e retirada são combinados direto entre cliente e produtor, exatamente como já funciona na feira.
 >
-> Isso é decisão de projeto, não limitação: nenhum empreendedor precisa de maquininha, gateway, cadastro de banco ou comissão para começar a usar. Pix e combinação por WhatsApp já são o que essa gente usa todo dia. 💬
+> Isso é decisão de projeto, não limitação: nenhum empreendedor precisa de maquininha, gateway, cadastro de banco ou comissão para começar a usar. Preço, pagamento e entrega ficam entre cliente e produtor, sem a plataforma no meio. 💬
 
 ## 👥 Quem usa
 
 ### 🔎 Cliente, sem cadastro e sem login
 
-Pesquisa por nome, descrição, natureza, tipo, faixa de preço, categoria e localização do empreendimento, combinando filtros com **E** ou **OU**. Pode partir da própria localização e limitar por raio em quilômetros. Encontrou? Chama no WhatsApp ou manda e-mail pelo próprio resultado da busca.
+Pesquisa por nome, descrição, natureza, tipo, faixa de preço, categoria e localização do empreendimento, combinando filtros com **E** ou **OU**. Pode partir da própria localização e limitar por raio em quilômetros. Na página inicial, o visitante escolhe **Produtos** ou **Serviços** e então filtra pelo tipo cadastrado pela administração (alimento, bebida, roupa, ferramenta, artesanato, instalação, consultoria e outros). A aba **Empreendimentos** lista todos os empreendimentos ativos, cada um com link para a sua página. Encontrou? Chama no WhatsApp ou manda e-mail pelo próprio resultado da busca.
 
 ### 🏪 Empreendimento, o grupo produtor
 
-Faz o próprio cadastro, aguarda aprovação e então mantém perfil, **vários endereços**, até **3 telefones**, até **3 WhatsApp**, redes sociais, fotos e todos os itens ofertados. Cada informação sensível tem um ✅ "exibir no site": o grupo decide o que o cliente vê.
+Faz o próprio cadastro, aguarda aprovação e então mantém perfil, **vários endereços**, até **3 telefones**, até **3 WhatsApp**, redes sociais, fotos e todos os itens ofertados. Cada informação sensível tem um ✅ "exibir no site": o grupo decide o que o cliente vê. Em férias ou períodos sem produção, o próprio grupo pode **pausar** o cadastro (os itens saem da busca) e reativar quando quiser, pela tela de perfil.
 
 ### 🛡️ Administração, a equipe da plataforma
 
-Aprova, recusa, suspende e remove empreendimentos. Aprova e recusa itens, sempre informando o motivo. Configura tipos de produto, tipos de serviço e categorias de empreendimento. Mantém a própria equipe de administradores.
+Aprova, recusa (com motivo), suspende e remove empreendimentos. Pode suspender ou reativar itens ofertados, mas não precisa aprová-los: o item entra no ar quando o grupo o publica. Configura tipos de produto, tipos de serviço e categorias de empreendimento. Mantém a própria equipe de administradores.
 
-## 🔄 O caminho de um cadastro
-
-Nada aparece na busca pública sem passar por aprovação humana.
-
-```
-  📨 cadastro enviado
-         │
-         ▼
-   ┌──────────┐   aprova    ┌────────┐  o grupo pausa   ┌─────────┐
-   │ PENDENTE │ ──────────▶ │ ATIVO  │ ───────────────▶ │ PAUSADO │
-   └──────────┘             └────────┘ ◀─────────────── └─────────┘
-         │                    │    │       reativa
-         │ recusa             │    │ a plataforma suspende
-         ▼                    │    ▼
-   ┌──────────┐               │  ┌──────────┐
-   │ RECUSADO │               │  │ SUSPENSO │
-   └──────────┘               │  └──────────┘
-   definitivo                 │
-                              │ o grupo decide sair
-                              ▼
-                        ┌───────────┐
-                        │ EXCLUIDO  │  pode voltar depois
-                        └───────────┘
-```
-
-O item tem ciclo próprio: nasce **pendente** ⏳ e, aprovado, o grupo escolhe entre **disponível** ✅ (na busca, aceitando pedido), **indisponível** ⏸️ (na busca, sem aceitar pedido) e **descontinuado** 🚫 (fora da busca). A plataforma pode marcá-lo como **recusado** ❌. Editar um item aprovado o devolve para pendente.
-
-## 🖼️ As 20 telas
+## 🖼️ As telas
 
 <details>
 <summary><b>Ver a lista completa</b></summary>
@@ -109,7 +82,8 @@ O item tem ciclo próprio: nasce **pendente** ⏳ e, aprovado, o grupo escolhe e
 | 🛡️ Administração | Itens ofertados | `pages/admin-itens.html` |
 | 🛡️ Administração | Tipos e categorias | `pages/admin-tipos.html` |
 | 🛡️ Administração | Administradores | `pages/admin-administradores.html` |
-| 🗺️ Documentação | Mapa de telas | `pages/telas.html` |
+| 🛡️ Administração | Imagens da página inicial | `pages/admin-home.html` |
+| 🔑 Acesso | Recuperar e redefinir senha | `pages/recuperar-senha.html`, `pages/redefinir-senha.html` |
 
 </details>
 
@@ -117,35 +91,42 @@ O item tem ciclo próprio: nasce **pendente** ⏳ e, aprovado, o grupo escolhe e
 
 ```
 trama-viamao/
-├── 🏠 index.html          busca pública, ponto de entrada
-├── 📄 README.md           este arquivo
-├── 🖼️ favicon.ico
+├── index.html             página inicial e busca pública
+├── README.MD              este arquivo
+├── favicon.ico
 ├── assets/
-│   ├── css/
-│   │   └── style.css      tokens, componentes e layout do sistema
-│   └── img/
-│       ├── banner.svg     cabeçalho animado deste arquivo
-│       └── favicon.svg    ícone das abas do navegador
-└── pages/                 as outras 19 telas
+│   ├── css/style.css      tokens, componentes e layout
+│   └── js/                um módulo por tela, mais util.js, sessao.js e supabase.js
+├── pages/                 as demais telas
+└── sql/                   banco de dados: tabelas, segurança, funções, dados iniciais e storage
+    └── 00_LEIA_ME.md      guia passo a passo de instalação do banco
 ```
 
-O `index.html` fica na raiz porque é o arquivo que o servidor procura quando alguém acessa o endereço sem caminho. O CSS mora fora de `pages/` por ser recurso estático, e não tela. **Todos os caminhos são relativos**, então o projeto roda de qualquer pasta, sem configuração.
+O `index.html` fica na raiz porque é o arquivo que o servidor procura quando alguém acessa o endereço sem caminho. **Todos os caminhos são relativos**, então o projeto roda de qualquer pasta ou endereço.
 
-## 🚀 Como rodar
+## 🚀 Como colocar para rodar
+
+O site é estático (HTML, CSS e JavaScript puro, sem build), mas **usa o Supabase como banco, login e armazenamento de fotos**. Por isso precisa de quatro passos, nesta ordem:
+
+1. **Criar o banco no Supabase.** O guia completo, com cada tabela, a segurança, o storage e o primeiro administrador, está em [`sql/00_LEIA_ME.md`](sql/00_LEIA_ME.md). Resumo: rodar no SQL Editor `01_tabelas.sql`, `02_rls.sql`, `03_funcoes.sql`, `04_seed.sql` e `06_storage.sql`
+2. **Ligar o site ao banco.** Copiar `assets/js/supabase.exemplo.js` para `assets/js/supabase.js` e colocar a **Project URL** e a chave **pública** (anon ou publishable) do projeto. Nunca usar a chave `service_role`
+3. **Criar o primeiro administrador** (passo 6 do guia)
+4. **Servir a pasta por HTTP.** Não funciona com duplo clique no `index.html`, porque o navegador bloqueia módulos JavaScript em `file://`
 
 ```bash
 git clone <url-do-repositorio>
-cd trama-viamao
+cd <pasta-do-projeto>
+python -m http.server 8000     # ou a extensão Live Server do VS Code
 ```
 
-Abra o `index.html` no navegador. É HTML e CSS puro: **sem Node, sem build, sem instalação**. ⚡
+Depois acesse `http://localhost:8000` e coloque esse endereço em **Authentication → URL Configuration** no Supabase.
+
+> 🔒 O `assets/js/supabase.js` está no `.gitignore` e **não deve ir para o GitHub**. Quem baixar o projeto precisa criá-lo (passo 2).
 
 <details>
 <summary><b>Dicas para desenvolver</b></summary>
 
 <br>
-
-🔧 **Live Server.** Abra a pasta no VS Code e use a extensão sobre o `index.html`. Recarrega a cada gravação.
 
 📱 **Responsivo.** Aperte `F12` e depois `Ctrl+Shift+M`. Os pontos de quebra ficam em **1000px**, **900px** e **620px**.
 
@@ -216,11 +197,9 @@ Verificado por script antes de cada entrega: fechamento de tags, âncoras aninha
 
 | Item | Situação |
 | --- | --- |
-| ⚙️ **JavaScript** | Subir, Descer, Remover, Adicionar endereço e Usar como capa existem como interface e estado visual, sem comportamento |
-| 🔐 **Senha igual à confirmação** | Os dois campos existem, mas HTML não compara um campo com outro. Depende de JS e, obrigatoriamente, do servidor |
-| 💾 **Back-end e banco** | Formulários apontam para as telas seguintes, simulando o fluxo |
 | 🏢 **Filial** | Adiada. A lista de endereços já abre caminho para ela |
-| 🌓 **Lembrar o tema escolhido** | A escolha reinicia a cada página: persistir exige `localStorage` |
+| 📧 **E-mail de recuperação e de confirmação** | O envio padrão do Supabase só entrega para membros da equipe do projeto. Para o público receber, configure SMTP próprio (veja o Passo 2 de `sql/00_LEIA_ME.md`) |
+| 🖼️ **Galeria de fotos do empreendimento** | A tabela `foto_empreendimento` existe, mas a tela de perfil envia só uma foto principal por empreendimento |
 
 ## 👨‍💻 Time
 

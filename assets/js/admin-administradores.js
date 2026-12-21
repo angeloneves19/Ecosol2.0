@@ -1,6 +1,7 @@
 import { supabase } from './supabase.js'
+import * as configSupabase from './supabase.js'
 import { ehAdministrador } from './sessao.js'
-import { escapar } from './util.js'
+import { escapar, traduzirErroAuth, mensagemErro } from './util.js'
 
 function aviso(elId, msg, tipo) {
   const el = document.getElementById(elId)
@@ -37,7 +38,7 @@ async function carregarEquipe() {
 
   const lista = document.getElementById('lista-equipe')
   if (error) {
-    lista.innerHTML = `<p class="aviso bad">Erro ao carregar equipe: ${escapar(error.message)}</p>`
+    lista.innerHTML = `<p class="aviso bad">Erro ao carregar equipe: ${escapar(mensagemErro(error, 'Não foi possível carregar a equipe.'))}</p>`
     return
   }
 
@@ -92,7 +93,7 @@ async function toggleSituacao(idUsuario, situacaoAtual) {
     .eq('id_usuario', idUsuario)
 
   if (error) {
-    alert('Erro: ' + error.message)
+    alert(mensagemErro(error, 'Não foi possível concluir.'))
     return
   }
   carregarEquipe()
@@ -107,7 +108,7 @@ async function removerAdmin(idUsuario, nome) {
     .eq('id_usuario', idUsuario)
 
   if (error) {
-    alert('Erro: ' + error.message)
+    alert(mensagemErro(error, 'Não foi possível concluir.'))
     return
   }
   carregarEquipe()
@@ -131,8 +132,16 @@ document.getElementById('form-meus-dados')?.addEventListener('submit', async (e)
   const senhaConfirma = document.getElementById('meus-senha-confirma').value
 
   if (!nome || !email) return aviso('aviso-meus-dados', 'Nome e e-mail são obrigatórios.', 'bad')
-  if (senha && senha.length < 6) return aviso('aviso-meus-dados', 'A senha precisa ter pelo menos 6 caracteres.', 'bad')
+  if (senha && senha.length < 8) return aviso('aviso-meus-dados', 'A senha precisa ter pelo menos 8 caracteres.', 'bad')
   if (senha && senha !== senhaConfirma) return aviso('aviso-meus-dados', 'As senhas não conferem.', 'bad')
+
+  // Trocar senha ou e-mail do login exige a senha ATUAL (confirmada de verdade)
+  const senhaAtual = document.getElementById('meus-senha-atual').value
+  if (senha || email !== usuarioAtual.email) {
+    if (!senhaAtual) return aviso('aviso-meus-dados', 'Para trocar a senha ou o e-mail, digite a senha atual.', 'bad')
+    const { error: errConf } = await supabase.auth.signInWithPassword({ email: usuarioAtual.email, password: senhaAtual })
+    if (errConf) return aviso('aviso-meus-dados', 'A senha atual não confere.', 'bad')
+  }
 
   const btn = e.target.querySelector('button[type="submit"]')
   btn.disabled = true
@@ -144,7 +153,7 @@ document.getElementById('form-meus-dados')?.addEventListener('submit', async (e)
     .eq('id', usuarioAtual.id)
 
   if (errU) {
-    aviso('aviso-meus-dados', 'Erro ao salvar dados: ' + errU.message, 'bad')
+    aviso('aviso-meus-dados', mensagemErro(errU, 'Não foi possível salvar os dados.'), 'bad')
     btn.disabled = false
     btn.textContent = 'Salvar meus dados'
     return
@@ -156,7 +165,7 @@ document.getElementById('form-meus-dados')?.addEventListener('submit', async (e)
     .eq('id_usuario', usuarioAtual.id)
 
   if (errF) {
-    aviso('aviso-meus-dados', 'Erro ao salvar telefone: ' + errF.message, 'bad')
+    aviso('aviso-meus-dados', mensagemErro(errF, 'Não foi possível salvar o telefone.'), 'bad')
     btn.disabled = false
     btn.textContent = 'Salvar meus dados'
     return
@@ -169,7 +178,7 @@ document.getElementById('form-meus-dados')?.addEventListener('submit', async (e)
   if (Object.keys(authUpdate).length > 0) {
     const { error: errA } = await supabase.auth.updateUser(authUpdate)
     if (errA) {
-      aviso('aviso-meus-dados', 'Dados salvos, mas erro ao atualizar autenticação: ' + errA.message, 'warn')
+      aviso('aviso-meus-dados', 'Dados salvos, mas o login não foi atualizado. ' + mensagemErro(errA, 'Tente de novo.'), 'warn')
       btn.disabled = false
       btn.textContent = 'Salvar meus dados'
       return
@@ -184,6 +193,8 @@ document.getElementById('form-meus-dados')?.addEventListener('submit', async (e)
   usuarioAtual.fone = fone
   document.getElementById('meus-senha').value = ''
   document.getElementById('meus-senha-confirma').value = ''
+  document.getElementById('meus-senha-atual').value = ''
+  if (authUpdate.password) await supabase.auth.signOut({ scope: 'others' }).catch(() => {})
 
   aviso('aviso-meus-dados', 'Dados salvos com sucesso!', 'ok')
   carregarEquipe()
@@ -191,6 +202,20 @@ document.getElementById('form-meus-dados')?.addEventListener('submit', async (e)
   btn.disabled = false
   btn.textContent = 'Salvar meus dados'
 })
+
+// Cria a conta de login SEM trocar a sessão de quem está logado. Se usássemos o
+// mesmo cliente, o signUp (com confirmação de e-mail desligada) entraria na conta
+// nova e o administrador atual perderia o acesso no meio da operação.
+async function criarContaIsolada(email, password, nome) {
+  const url = configSupabase.SUPABASE_URL
+  const chave = configSupabase.SUPABASE_ANON_KEY
+  if (!url || !chave) return supabase.auth.signUp({ email, password, options: { data: { nome } } })
+  const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.45.4')
+  const isolado = createClient(url, chave, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'trama-criacao-admin' }
+  })
+  return isolado.auth.signUp({ email, password, options: { data: { nome } } })
+}
 
 document.getElementById('form-add-admin')?.addEventListener('submit', async (e) => {
   e.preventDefault()
@@ -210,16 +235,17 @@ document.getElementById('form-add-admin')?.addEventListener('submit', async (e) 
   btn.disabled = true
   btn.textContent = 'Adicionando...'
 
-  const { data: authData, error: errAuth } = await supabase.auth.signUp({
-    email,
-    password: senha,
-    options: { data: { nome } }
-  })
+  const { data: authData, error: errAuth } = await criarContaIsolada(email, senha, nome)
 
-  if (errAuth) {
-    aviso('aviso-add-admin', errAuth.message.includes('already registered')
-      ? 'Este e-mail já tem cadastro na plataforma.'
-      : 'Erro ao criar conta: ' + errAuth.message, 'bad')
+  if (errAuth || !authData?.user) {
+    aviso('aviso-add-admin', traduzirErroAuth(errAuth, 'Erro ao criar conta.'), 'bad')
+    btn.disabled = false
+    btn.textContent = '+ Adicionar administrador'
+    return
+  }
+  // O Supabase devolve "sucesso" sem identidades quando o e-mail já existe
+  if (authData.user.identities && authData.user.identities.length === 0) {
+    aviso('aviso-add-admin', 'Este e-mail já tem cadastro na plataforma.', 'bad')
     btn.disabled = false
     btn.textContent = '+ Adicionar administrador'
     return
@@ -232,7 +258,7 @@ document.getElementById('form-add-admin')?.addEventListener('submit', async (e) 
     .maybeSingle()
 
   if (errU) {
-    aviso('aviso-add-admin', 'Conta criada, mas erro ao salvar usuário: ' + errU.message, 'warn')
+    aviso('aviso-add-admin', 'A conta foi criada, mas não foi possível salvar o usuário. ' + mensagemErro(errU, 'Tente de novo.'), 'warn')
     btn.disabled = false
     btn.textContent = '+ Adicionar administrador'
     return
@@ -243,7 +269,7 @@ document.getElementById('form-add-admin')?.addEventListener('submit', async (e) 
     .insert({ id_usuario: novoUsuario.id, situacao: 'ativo', fone: fone || null })
 
   if (errAdm) {
-    aviso('aviso-add-admin', 'Usuário criado, mas erro ao definir como admin: ' + errAdm.message, 'warn')
+    aviso('aviso-add-admin', 'O usuário foi criado, mas não foi possível torná-lo administrador. ' + mensagemErro(errAdm, 'Tente de novo.'), 'warn')
     btn.disabled = false
     btn.textContent = '+ Adicionar administrador'
     return

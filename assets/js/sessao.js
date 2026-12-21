@@ -9,6 +9,40 @@ export const SITUACOES = {
   6: { nome: 'Excluído',  classe: 'sit-excluido',  pagina: 'status-excluido.html'  }
 }
 
+// ── Cadastro pendente ────────────────────────────────────────────────────────
+// Quando o projeto exige confirmar o e-mail, o signUp não devolve sessão e o
+// empreendimento ainda não pode ser criado (precisa estar logado). Guardamos os
+// dados digitados (NUNCA a senha) e concluímos no primeiro acesso confirmado.
+const CHAVE_PENDENTE = 'trama_cadastro_pendente'
+
+export function salvarCadastroPendente(dados) {
+  try { localStorage.setItem(CHAVE_PENDENTE, JSON.stringify(dados)) } catch {}
+}
+
+export function temCadastroPendente() {
+  try { return Boolean(localStorage.getItem(CHAVE_PENDENTE)) } catch { return false }
+}
+
+let _concluindo = null
+export function concluirCadastroPendente(sessao) {
+  if (_concluindo) return _concluindo
+  _concluindo = (async () => {
+    let p
+    try { p = JSON.parse(localStorage.getItem(CHAVE_PENDENTE) || 'null') } catch { p = null }
+    if (!p || !sessao?.user) return false
+    if ((sessao.user.email || '').toLowerCase() !== String(p.email_usuario || '').toLowerCase()) return false
+
+    const { data, error } = await supabase.rpc('cadastrar_empreendimento', { dados: p })
+    if (error || !data?.ok) {
+      console.error('Não foi possível concluir o cadastro pendente:', error || data)
+      return false
+    }
+    try { localStorage.removeItem(CHAVE_PENDENTE) } catch {}
+    return true
+  })().finally(() => { _concluindo = null })
+  return _concluindo
+}
+
 export async function sessaoAtual() {
   const { data } = await supabase.auth.getSession()
   return data.session
@@ -18,11 +52,18 @@ export async function usuarioLogado() {
   const sessao = await sessaoAtual()
   if (!sessao) return null
 
-  const { data } = await supabase
+  const consulta = () => supabase
     .from('usuario')
     .select('id, nome, email')
     .eq('auth_id', sessao.user.id)
     .maybeSingle()
+
+  let { data } = await consulta()
+
+  // Confirmou o e-mail e entrou, mas o cadastro do empreendimento ficou pendente
+  if (!data && temCadastroPendente() && await concluirCadastroPendente(sessao)) {
+    ;({ data } = await consulta())
+  }
 
   return data
 }

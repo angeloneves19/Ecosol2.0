@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js'
 import { usuarioLogado, ehAdministrador, ligarBotaoSair } from './sessao.js'
+import { mensagemErro, idsNatureza } from './util.js'
 
 function escapar(texto) {
   const d = document.createElement('div')
@@ -51,10 +52,13 @@ function ligarAbas() {
   })
 }
 
+let idsNat = { produto: 1, servico: 2 }
+
 async function carregarTudo() {
+  idsNat = await idsNatureza(supabase)
   await Promise.all([
-    carregarTipos(painelProduto, 1),
-    carregarTipos(painelServico, 2),
+    carregarTipos(painelProduto, idsNat.produto),
+    carregarTipos(painelServico, idsNat.servico),
     carregarCategorias()
   ])
 }
@@ -97,7 +101,7 @@ async function carregarTipos(painel, idNatureza) {
   if (error) {
     const p = document.createElement('p')
     p.className = 'aviso erro'
-    p.textContent = 'Erro ao carregar: ' + error.message
+    p.textContent = mensagemErro(error, 'Não foi possível carregar a lista.')
     painel.append(p)
     return
   }
@@ -115,13 +119,13 @@ async function carregarTipos(painel, idNatureza) {
         const novo = prompt('Novo nome:', t.nome)
         if (!novo || novo.trim() === t.nome) return
         const { error } = await supabase.from('tipo_de_item').update({ nome: novo.trim() }).eq('id', t.id)
-        if (error) { toastErro('Erro ao renomear: ' + error.message); return }
+        if (error) { toastErro(mensagemErro(error, 'Não foi possível renomear.')); return }
         await carregarTipos(painel, idNatureza)
       },
       async (t) => {
         if (!confirm(`Excluir "${t.nome}"?`)) return
         const { error } = await supabase.from('tipo_de_item').delete().eq('id', t.id)
-        if (error) { toastErro('Erro ao excluir: ' + error.message); return }
+        if (error) { toastErro(mensagemErro(error, 'Não foi possível excluir. Se houver itens ou empreendimentos usando este registro, remova a ligação antes.')); return }
         await carregarTipos(painel, idNatureza)
       }
     )
@@ -146,7 +150,7 @@ async function carregarCategorias() {
   if (error) {
     const p = document.createElement('p')
     p.className = 'aviso erro'
-    p.textContent = 'Erro ao carregar: ' + error.message
+    p.textContent = mensagemErro(error, 'Não foi possível carregar a lista.')
     painel.append(p)
     return
   }
@@ -164,13 +168,13 @@ async function carregarCategorias() {
         const novo = prompt('Novo nome:', c.nome)
         if (!novo || novo.trim() === c.nome) return
         const { error } = await supabase.from('categoria_de_empreendimento').update({ nome: novo.trim() }).eq('id', c.id)
-        if (error) { toastErro('Erro ao renomear: ' + error.message); return }
+        if (error) { toastErro(mensagemErro(error, 'Não foi possível renomear.')); return }
         await carregarCategorias()
       },
       async (c) => {
         if (!confirm(`Excluir "${c.nome}"?`)) return
         const { error } = await supabase.from('categoria_de_empreendimento').delete().eq('id', c.id)
-        if (error) { toastErro('Erro ao excluir: ' + error.message); return }
+        if (error) { toastErro(mensagemErro(error, 'Não foi possível excluir. Se houver itens ou empreendimentos usando este registro, remova a ligação antes.')); return }
         await carregarCategorias()
       }
     )
@@ -203,7 +207,7 @@ function ligarFormAdicionar(painel, aoSalvar) {
       const jaDupe = erro.code === '23505' || (erro.message || '').toLowerCase().includes('duplicate key')
       const msgErro = jaDupe
         ? 'Já existe um item com esse nome nesta categoria.'
-        : 'Não foi possível adicionar: ' + erro.message
+        : mensagemErro(erro, 'Não foi possível adicionar.')
       let errEl = form.querySelector('.form-erro-add')
       if (!errEl) {
         errEl = document.createElement('p')

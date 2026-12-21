@@ -1,5 +1,5 @@
 import { supabase } from './supabase.js'
-import { escapar } from './util.js'
+import { escapar, urlSegura, mensagemErro } from './util.js'
 
 const grade = document.getElementById('grade') || document.querySelector('.grade')
 const contador = document.querySelector('[role="status"]')
@@ -69,16 +69,17 @@ function haversine(lat1, lng1, lat2, lng2) {
 function distanciaItem(item) {
   const origem = minhaLocalizacao
   if (!origem) return null
-  const end = (item.empreendimento?.endereco || []).find(e => e.latitude)
+  const end = (item.empreendimento?.endereco || []).find(e => e.visivel && e.latitude)
   if (!end) return null
   return haversine(origem.lat, origem.lng, end.latitude, end.longitude)
 }
 
 function cartao(item, indice) {
   const emp = item.empreendimento
-  const end = (emp?.endereco || []).find(e => e.visivel) || emp?.endereco?.[0]
+  const end = (emp?.endereco || []).find(e => e.visivel)
   const local = end ? `${end.bairro ? end.bairro + ', ' : ''}${end.cidade || 'Viamão'}` : 'Viamão'
-  const preco = item.preco_atual_visivel
+  const temPreco = item.preco_atual_visivel && item.preco_atual !== null && item.preco_atual !== undefined && Number(item.preco_atual) > 0
+  const preco = temPreco
     ? `R$ ${Number(item.preco_atual).toFixed(2).replace('.', ',')}`
     : 'Preço sob consulta'
   const natureza = item.natureza_de_item?.nome || ''
@@ -95,20 +96,20 @@ function cartao(item, indice) {
   if (zapNum) contato += `<a class="botao zap pequeno" href="https://wa.me/55${zapNum}?text=${texto}" target="_blank" rel="noopener">WhatsApp</a>`
   if (emp?.email_visivel) contato += `<a class="botao vazado pequeno" href="mailto:${escapar(emp.email)}?subject=Interesse em: ${encodeURIComponent(item.nome)}">E-mail</a>`
   const imgHtml = fotoUrl
-    ? `<img src="${escapar(fotoUrl)}" alt="${escapar(item.nome)}" style="width:100%;height:100%;object-fit:cover">`
+    ? `<img src="${escapar(urlSegura(fotoUrl))}" loading="lazy" alt="${escapar(item.nome)}" style="width:100%;height:100%;object-fit:cover">`
     : `<div class="foto-vazia ${texturas[indice % 5]}" style="--c1:${cores[indice % 5]}" role="img" aria-label="Sem foto"></div>`
   const dist = distanciaItem(item)
   const distTexto = dist !== null ? ` · ${dist.toFixed(1)} km` : ''
   const indisponivel = item.id_situacao === 3
   return `
     <article class="cartao">
-      <a class="cartao-link" href="pages/item.html?id=${item.id}">
+      <a class="cartao-link" href="pages/item.html?id=${Number(item.id)}">
         <div class="foto-capa" style="aspect-ratio:4/3;overflow:hidden;border-radius:8px 8px 0 0">${imgHtml}</div>
         <div class="corpo">
           <span class="etiqueta">${escapar(etiqueta)}</span>
           ${indisponivel ? '<span class="selo sit-indisponivel">Indisponível</span>' : ''}
           <h3>${escapar(item.nome)}</h3>
-          <div class="preco${!item.preco_atual_visivel ? ' preco-oculto' : ''}">${preco}</div>
+          <div class="preco${!temPreco ? ' preco-oculto' : ''}">${preco}</div>
           <div class="origem">${escapar(emp?.nome || '')}<br>${escapar(local)}${distTexto}</div>
         </div>
       </a>
@@ -146,7 +147,7 @@ function temValor(v) { return v !== '' && v !== null }
 function filtrar(itens, f) {
   return itens.filter(item => {
     const emp = item.empreendimento
-    const end = (emp?.endereco || []).find(e => e.visivel) || emp?.endereco?.[0]
+    const end = (emp?.endereco || []).find(e => e.visivel)
     const testes = []
     if (temValor(f.nome)) {
       const palavras = f.nome.split(/\s+/).filter(Boolean)
@@ -184,7 +185,7 @@ function filtrar(itens, f) {
         .filter(Boolean).map(normalizar).join(' ')
       testes.push(redes.includes(f.empRede))
     }
-    if (temValor(f.empCategoria)) testes.push(normalizar(emp?.categoria_de_empreendimento?.nome || '') === f.empCategoria)
+    if (temValor(f.empCategoria)) testes.push(normalizar(emp?.categoria_nome || '') === f.empCategoria)
     if (temValor(f.rua))    testes.push(normalizar(end?.rua    || '').includes(f.rua))
     if (temValor(f.bairro)) testes.push(normalizar(end?.bairro || '').includes(f.bairro))
     if (temValor(f.cidade)) testes.push(normalizar(end?.cidade || '').includes(f.cidade))
@@ -223,59 +224,86 @@ function ordenar(itens) {
   })
 }
 
+// Busca em lote: PostgREST limita a URL, então ids grandes vão em blocos
+async function emBlocos(ids, consulta, tamanho = 150) {
+  const out = []
+  for (let i = 0; i < ids.length; i += tamanho) {
+    const { data, error } = await consulta(ids.slice(i, i + tamanho))
+    if (error) return { data: null, error }
+    out.push(...(data || []))
+  }
+  return { data: out, error: null }
+}
+
 async function carregar() {
   grade.innerHTML = '<p class="apagado" style="padding:2rem">Carregando...</p>'
 
+  // O público lê as VIEWS (item_publico, empreendimento_publico, endereco_publico):
+  // o banco já entrega NULL nos campos que o empreendedor marcou como não visíveis.
+  // Sem embeds entre elas: duas consultas simples e o encaixe é feito aqui.
   const { data: itensData, error: erroItens } = await supabase
-    .from('item')
-    .select(`
-      id, nome, descricao, preco_atual, preco_atual_visivel, id_situacao,
-      natureza_de_item!id_natureza(nome),
-      empreendimento(
-        id, nome, email, email_visivel, id_situacao,
-        telefone1, telefone1_visivel, telefone2, telefone2_visivel, telefone3, telefone3_visivel,
-        whatsapp1, whatsapp1_visivel, whatsapp2, whatsapp2_visivel, whatsapp3, whatsapp3_visivel,
-        cpf, cpf_visivel, cnpj, cnpj_visivel,
-        nome_fantasia, nome_fantasia_visivel,
-        site, site_visivel, facebook, facebook_visivel, instagram, instagram_visivel,
-        categoria_de_empreendimento(nome),
-        endereco(cidade, bairro, uf, rua, latitude, longitude, seq, visivel)
-      )
-    `)
-    .in('id_situacao', [2, 3])
+    .from('item_publico')
+    .select('id, id_empreendimento, nome, descricao, preco_atual, preco_atual_visivel, id_situacao, id_natureza, id_tipo')
 
   if (erroItens) {
-    grade.innerHTML = `<div class="aviso erro" style="padding:1rem">Erro ao carregar: ${escapar(erroItens.message)}</div>`
+    grade.innerHTML = `<div class="aviso erro" style="padding:1rem">Erro ao carregar: ${escapar(mensagemErro(erroItens, 'Não foi possível carregar os itens agora.'))}</div>`
     console.error('Erro busca:', erroItens)
     return
   }
 
   const idsItens = (itensData || []).map(i => i.id)
+  const idsEmps = [...new Set((itensData || []).map(i => i.id_empreendimento))]
+  const empPorId = {}
+  const endsPorEmp = {}
   let tiposPorItem = {}
   let naturezaPorItem = {}
   let fotosPorItem = {}
 
   if (idsItens.length) {
-    const { data: tiposData } = await supabase
-      .from('item_tipo_de_item')
-      .select('id_item, tipo_de_item(nome, natureza_de_item!id_natureza(nome))')
-      .in('id_item', idsItens)
+    const [empsRes, endsRes, ligRes, tiposCat, natCat, fotosRes] = await Promise.all([
+      emBlocos(idsEmps, ids => supabase.from('empreendimento_publico').select('*').in('id', ids)),
+      emBlocos(idsEmps, ids => supabase.from('endereco_publico')
+        .select('id_empreendimento, cidade, bairro, uf, rua, latitude, longitude, seq, visivel').in('id_empreendimento', ids)),
+      emBlocos(idsItens, ids => supabase.from('item_tipo_de_item').select('id_item, id_tipo_de_item').in('id_item', ids)),
+      supabase.from('tipo_de_item').select('id, nome, id_natureza'),
+      supabase.from('natureza_de_item').select('id, nome'),
+      emBlocos(idsItens, ids => supabase.from('foto_item').select('id_item, url_imagem, seq').in('id_item', ids).order('seq'))
+    ])
 
-    for (const linha of (tiposData || [])) {
-      if (!tiposPorItem[linha.id_item]) tiposPorItem[linha.id_item] = []
-      if (linha.tipo_de_item?.nome) tiposPorItem[linha.id_item].push(linha.tipo_de_item.nome)
-      if (!naturezaPorItem[linha.id_item] && linha.tipo_de_item?.natureza_de_item?.nome) {
-        naturezaPorItem[linha.id_item] = linha.tipo_de_item.natureza_de_item.nome
+    // Erros aparecem no console: antes eram engolidos e o filtro por tipo "sumia" sem explicação.
+    for (const [nome, r] of [['empreendimentos', empsRes], ['endereços', endsRes], ['tipos dos itens', ligRes], ['tipos', tiposCat], ['naturezas', natCat], ['fotos', fotosRes]]) {
+      if (r.error) console.error('Busca: falha ao carregar ' + nome, r.error)
+    }
+
+    for (const e of (empsRes.data || [])) empPorId[e.id] = e
+    for (const a of (endsRes.data || [])) (endsPorEmp[a.id_empreendimento] ||= []).push(a)
+
+    const naturezaNome = {}
+    for (const n of (natCat.data || [])) naturezaNome[n.id] = n.nome
+    const tipoPorId = {}
+    for (const t of (tiposCat.data || [])) tipoPorId[t.id] = t
+
+    for (const linha of (ligRes.data || [])) {
+      const t = tipoPorId[linha.id_tipo_de_item]
+      if (!t) continue
+      ;(tiposPorItem[linha.id_item] ||= []).push(t.nome)
+      if (!naturezaPorItem[linha.id_item] && naturezaNome[t.id_natureza]) {
+        naturezaPorItem[linha.id_item] = naturezaNome[t.id_natureza]
+      }
+    }
+    for (const it of itensData) {
+      // Itens antigos (ou salvos só com o tipo principal) guardam o tipo direto em item.id_tipo
+      const direto = it.id_tipo ? tipoPorId[it.id_tipo] : null
+      if (direto && !(tiposPorItem[it.id] || []).includes(direto.nome)) {
+        ;(tiposPorItem[it.id] ||= []).push(direto.nome)
+        if (!naturezaPorItem[it.id] && naturezaNome[direto.id_natureza]) naturezaPorItem[it.id] = naturezaNome[direto.id_natureza]
+      }
+      if (!naturezaPorItem[it.id] && it.id_natureza && naturezaNome[it.id_natureza]) {
+        it._naturezaDireta = naturezaNome[it.id_natureza]
       }
     }
 
-    const { data: fotosData } = await supabase
-      .from('foto_item')
-      .select('id_item, url_imagem, seq')
-      .in('id_item', idsItens)
-      .order('seq')
-
-    for (const foto of (fotosData || [])) {
+    for (const foto of (fotosRes.data || [])) {
       if (!fotosPorItem[foto.id_item]) fotosPorItem[foto.id_item] = []
       fotosPorItem[foto.id_item].push(foto)
     }
@@ -284,14 +312,15 @@ async function carregar() {
   const f = lerFiltros()
 
   let itens = (itensData || [])
-    .filter(i => i.empreendimento && i.empreendimento.id_situacao === 2)
+    .filter(i => empPorId[i.id_empreendimento])
     .map(item => ({
       ...item,
+      empreendimento: { ...empPorId[item.id_empreendimento], endereco: endsPorEmp[item.id_empreendimento] || [] },
       tipos: tiposPorItem[item.id] || [],
-      // junction table tem prioridade; fallback: FK direta item.id_natureza (itens sem item_tipo_de_item)
+      // tipo ligado ao item tem prioridade; fallback: item.id_natureza (itens sem tipo)
       natureza_de_item: naturezaPorItem[item.id]
         ? { nome: naturezaPorItem[item.id] }
-        : (item.natureza_de_item || null),
+        : (item._naturezaDireta ? { nome: item._naturezaDireta } : null),
       foto_item: (fotosPorItem[item.id] || []).sort((a, b) => a.seq - b.seq)
     }))
 
@@ -306,7 +335,7 @@ async function carregar() {
     const temFiltro = [...params.keys()].filter(k => k !== 'modo').length > 0
     grade.innerHTML = temFiltro
       ? '<div class="vazio"><h3>Nenhum item encontrado</h3><p>Tente remover alguns filtros.</p></div>'
-      : '<div class="vazio"><h3>Nenhum item disponível ainda</h3><p>Os itens aparecem aqui após aprovação da administração.</p></div>'
+      : '<div class="vazio"><h3>Nenhum item disponível ainda</h3><p>Assim que os empreendimentos cadastrarem itens, eles aparecem aqui.</p></div>'
     document.getElementById('btn-ver-mais')?.remove()
     return
   }
