@@ -24,7 +24,7 @@ Este guia explica **passo a passo** como criar todo o banco de dados do zero no 
 | só para recomeçar | `RESETAR_DADOS.sql` | **Apaga os dados de teste** (empreendimentos, itens, contas que não são admin, categorias e tipos) e recria os catálogos conforme a especificação. Mantém os administradores. Não desfaz |
 | opcional | `seed_demo.sql` | 10 empreendimentos, 30 itens e fotos de exemplo, para demonstração |
 
-> **Banco já criado antes desta versão?** Rode `05_migration_v2.sql`, depois `02_rls.sql`, `03_funcoes.sql` e `06_storage.sql` (todos podem ser executados de novo sem problema).
+> **Banco já criado antes desta versão?** Rode `05_migration_v2.sql`, depois `08_compat_banco_antigo.sql`, `02_rls.sql`, `03_funcoes.sql` e `06_storage.sql` (todos podem ser executados de novo sem problema). O `08` alinha os códigos de situação (pausado, excluído...) em bancos antigos que têm tabelas `situacao_*`; em banco novo ele não faz nada.
 
 ---
 
@@ -381,7 +381,7 @@ A especificação v1.4 prevê só: autônomo, pessoa física, pessoa jurídica, 
 Acontece em bancos criados por versões antigas, em que `item_tipo_de_item` tinha as colunas `id_item`, `id_tipo` e `id_natureza`. O `05_migration_v2.sql` atual já resolve: renomeia `id_tipo` para `id_tipo_de_item`, refaz a chave primária e mantém os vínculos que já existiam. Use a versão mais nova do arquivo e rode tudo de novo.
 
 ### "O cadastro dá erro citando o nome de uma coluna"
-O banco foi criado por uma versão antiga e tem colunas a mais. Rode o `05_migration_v2.sql`, depois `02_rls.sql`, `03_funcoes.sql` e `06_storage.sql` (nesta ordem).
+O banco foi criado por uma versão antiga e tem colunas a mais. Rode o `05_migration_v2.sql`, depois `08_compat_banco_antigo.sql`, `02_rls.sql`, `03_funcoes.sql` e `06_storage.sql` (nesta ordem).
 
 ### "Produto e serviço aparecem trocados"
 Rode `SELECT id, nome FROM natureza_de_item ORDER BY id;`. O correto é `1 produto` e `2 servico`.

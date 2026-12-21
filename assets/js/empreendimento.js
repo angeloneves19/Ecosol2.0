@@ -134,8 +134,15 @@ if (temContato) document.getElementById('sidebar-contato').style.display = ''
 var dadosId = []
 if (emp.nome_fantasia_visivel && emp.nome_fantasia) dadosId.push(['Nome fantasia', emp.nome_fantasia])
 if (emp.razao_social_visivel && emp.razao_social)   dadosId.push(['Razão social', emp.razao_social])
-if (emp.cpf_visivel && emp.cpf)                     dadosId.push(['CPF', emp.cpf])
-if (emp.cnpj_visivel && emp.cnpj)                   dadosId.push(['CNPJ', emp.cnpj])
+// CPF/CNPJ ficam salvos só com números (e podem vir com espaços à direita): formata pra mostrar
+function formatarDoc(v, tipo) {
+  var d = String(v || '').replace(/\D/g, '')
+  if (tipo === 'cpf' && d.length === 11) return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')
+  if (tipo === 'cnpj' && d.length === 14) return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5')
+  return d
+}
+if (emp.cpf_visivel && String(emp.cpf || '').trim())   dadosId.push(['CPF', formatarDoc(emp.cpf, 'cpf')])
+if (emp.cnpj_visivel && String(emp.cnpj || '').trim()) dadosId.push(['CNPJ', formatarDoc(emp.cnpj, 'cnpj')])
 if (dadosId.length) {
   var listaId = document.getElementById('sidebar-dados-lista')
   dadosId.forEach(function(par) {

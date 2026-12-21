@@ -223,8 +223,10 @@ async function init() {
     document.getElementById('emp-razao-social-vis').checked = !!emp.razao_social_visivel
     document.getElementById('emp-email').value         = emp.email || ''
     document.getElementById('emp-email-vis').checked   = !!emp.email_visivel
-    document.getElementById('emp-documento').value     = emp.cpf || emp.cnpj || ''
-    document.getElementById('emp-documento-vis').checked = emp.cpf ? !!emp.cpf_visivel : !!emp.cnpj_visivel
+    // CPF/CNPJ podem vir com espaços à direita (coluna de tamanho fixo): tira antes de usar
+    const cpfSalvo = (emp.cpf || '').trim(), cnpjSalvo = (emp.cnpj || '').trim()
+    document.getElementById('emp-documento').value     = mascaraDocumento(cpfSalvo || cnpjSalvo)
+    document.getElementById('emp-documento-vis').checked = cpfSalvo ? !!emp.cpf_visivel : !!emp.cnpj_visivel
     document.getElementById('emp-fantasia').value      = emp.nome_fantasia || ''
     document.getElementById('emp-fantasia-vis').checked = !!emp.nome_fantasia_visivel
     document.getElementById('emp-site').value          = emp.site || ''
@@ -348,8 +350,8 @@ async function init() {
         razao_social_visivel: document.getElementById('emp-razao-social-vis').checked,
         email:                document.getElementById('emp-email').value.trim(),
         email_visivel:        document.getElementById('emp-email-vis').checked,
-        cpf:                  docTipo === 'cpf'  ? document.getElementById('emp-documento').value.trim() : '',
-        cnpj:                 docTipo === 'cnpj' ? document.getElementById('emp-documento').value.trim() : '',
+        cpf:                  docTipo === 'cpf'  ? apenasDigitos(document.getElementById('emp-documento').value) : '',
+        cnpj:                 docTipo === 'cnpj' ? apenasDigitos(document.getElementById('emp-documento').value) : '',
         cpf_visivel:          docTipo === 'cpf'  ? document.getElementById('emp-documento-vis').checked : false,
         cnpj_visivel:         docTipo === 'cnpj' ? document.getElementById('emp-documento-vis').checked : false,
         nome_fantasia:        document.getElementById('emp-fantasia').value.trim(),
@@ -399,40 +401,74 @@ function avisoTopo(html, tipo = 'warn') {
   msgDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
 }
 
+// Junta tudo que a plataforma guarda da pessoa. Serve para o PDF e para o JSON.
+async function coletarPacote() {
+  const dados = await meuEmpreendimento()
+  if (!dados) throw new Error('Faça login de novo.')
+  const emp = dados.empreendimento
+  const pacote = {
+    gerado_em: new Date().toISOString(),
+    observacao: 'Cópia dos dados da tua conta na Rede Solidária Viamão (LGPD, art. 18). A senha não é guardada por nós em texto: fica criptografada no serviço de login.',
+    usuario: dados.usuario,
+    empreendimento: emp,
+    enderecos: [], itens: [], fotos_dos_itens: []
+  }
+  const extras = { categoria: emp?.categoria_de_empreendimento?.nome || '', tipos: {}, tiposDoItem: {} }
+  if (emp) {
+    const { data: ends } = await supabase.from('endereco').select('*').eq('id_empreendimento', emp.id)
+    const { data: itens } = await supabase.from('item').select('*').eq('id_empreendimento', emp.id)
+    pacote.enderecos = ends || []
+    pacote.itens = itens || []
+    const ids = pacote.itens.map(i => i.id)
+    if (ids.length) {
+      const { data: fotos } = await supabase.from('foto_item').select('*').in('id_item', ids)
+      pacote.fotos_dos_itens = fotos || []
+      const { data: ligacoes } = await supabase.from('item_tipo_de_item').select('id_item, id_tipo_de_item').in('id_item', ids)
+      ;(ligacoes || []).forEach(l => { (extras.tiposDoItem[l.id_item] ||= []).push(l.id_tipo_de_item) })
+      const { data: tipos } = await supabase.from('tipo_de_item').select('id, nome')
+      ;(tipos || []).forEach(t => { extras.tipos[t.id] = t.nome })
+    }
+  }
+  return { pacote, extras }
+}
+
+function baixarArquivo(blob, nome) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nome
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+// PDF: legível para qualquer pessoa
+document.getElementById('btn-baixar-pdf')?.addEventListener('click', async () => {
+  const btn = document.getElementById('btn-baixar-pdf')
+  const rotulo = btn.textContent
+  btn.disabled = true
+  btn.textContent = 'Gerando o PDF...'
+  try {
+    const { pacote, extras } = await coletarPacote()
+    const { baixarPdfMeusDados } = await import('./exportar-pdf.js')
+    await baixarPdfMeusDados(pacote, extras)
+    avisoTopo('PDF gerado. Confira a pasta de downloads.', 'ok')
+  } catch (e) {
+    avisoTopo(mensagemErro(e, 'Não foi possível gerar o PDF.'))
+  } finally {
+    btn.disabled = false
+    btn.textContent = rotulo
+  }
+})
+
+// JSON: formato de máquina, para levar os dados para outro sistema (portabilidade)
 document.getElementById('btn-baixar-dados')?.addEventListener('click', async () => {
   const btn = document.getElementById('btn-baixar-dados')
   btn.disabled = true
   try {
-    const dados = await meuEmpreendimento()
-    if (!dados) throw new Error('Faça login de novo.')
-    const emp = dados.empreendimento
-    const pacote = {
-      gerado_em: new Date().toISOString(),
-      observacao: 'Cópia dos dados da tua conta na Rede Solidária Viamão (LGPD, art. 18). A senha não é guardada por nós em texto: fica criptografada no serviço de login.',
-      usuario: dados.usuario,
-      empreendimento: emp,
-      enderecos: [], itens: [], fotos_dos_itens: []
-    }
-    if (emp) {
-      const { data: ends } = await supabase.from('endereco').select('*').eq('id_empreendimento', emp.id)
-      const { data: itens } = await supabase.from('item').select('*').eq('id_empreendimento', emp.id)
-      pacote.enderecos = ends || []
-      pacote.itens = itens || []
-      const ids = pacote.itens.map(i => i.id)
-      if (ids.length) {
-        const { data: fotos } = await supabase.from('foto_item').select('*').in('id_item', ids)
-        pacote.fotos_dos_itens = fotos || []
-      }
-    }
-    const blob = new Blob([JSON.stringify(pacote, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'meus-dados-rede-solidaria-viamao.json'
-    document.body.append(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    const { pacote } = await coletarPacote()
+    baixarArquivo(new Blob([JSON.stringify(pacote, null, 2)], { type: 'application/json' }), 'meus-dados-rede-solidaria-viamao.json')
     avisoTopo('Arquivo gerado. Confira a pasta de downloads.', 'ok')
   } catch (e) {
     avisoTopo(mensagemErro(e, 'Não foi possível gerar o arquivo.'))
@@ -500,6 +536,14 @@ document.getElementById('btn-excluir-confirmar')?.addEventListener('click', asyn
   } finally {
     btn.disabled = false
   }
+})
+
+// "Mostrar as senhas" mostra ou esconde os três campos de uma vez
+document.getElementById('senhas-mostrar')?.addEventListener('change', e => {
+  ;['senha-atual', 'senha-nova', 'senha-nova2'].forEach(id => {
+    const campo = document.getElementById(id)
+    if (campo) campo.type = e.target.checked ? 'text' : 'password'
+  })
 })
 
 // ── Trocar senha (logado) ───────────────────────────────────────────────────

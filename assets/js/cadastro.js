@@ -114,8 +114,9 @@ function coletarFormulario() {
     nome_empreendimento: val('campo-emp-nome'),
     id_categoria:        parseInt(val('campo-categoria')),
     descricao:           val('campo-descricao'),
-    cpf:                 tipoDoc === 'cpf'  ? doc : '',
-    cnpj:                tipoDoc === 'cnpj' ? doc : '',
+    // Só os números: no banco CPF tem 11 e CNPJ 14 posições, a máscara é só da tela
+    cpf:                 tipoDoc === 'cpf'  ? apenasDigitos(doc) : '',
+    cnpj:                tipoDoc === 'cnpj' ? apenasDigitos(doc) : '',
     cpf_visivel:         tipoDoc === 'cpf'  ? vis('campo-documento') : false,
     cnpj_visivel:        tipoDoc === 'cnpj' ? vis('campo-documento') : false,
     nome_fantasia:       val('campo-fantasia'),

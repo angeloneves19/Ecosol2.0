@@ -54,6 +54,7 @@ DECLARE
   v_auth_id    UUID;
   v_usuario_id INT;
   v_emp_id     INT;
+  v_tipo       INT;
 BEGIN
   -- 1. Pega o ID do usuário autenticado (fornecido automaticamente pelo Supabase)
   v_auth_id := auth.uid();
@@ -96,6 +97,15 @@ BEGIN
   END IF;
   IF COALESCE(btrim(dados->>'nome_usuario'), '') = '' THEN
     RETURN jsonb_build_object('ok', false, 'mensagem', 'Informe o seu nome.');
+  END IF;
+
+  -- CPF e CNPJ são guardados só com números (11 e 14), o que cabe tanto em
+  -- colunas TEXT quanto em CHAR(11)/CHAR(14) de bancos criados por versões antigas.
+  IF length(regexp_replace(COALESCE(dados->>'cpf', ''), '\D', '', 'g')) NOT IN (0, 11) THEN
+    RETURN jsonb_build_object('ok', false, 'mensagem', 'O CPF deve ter 11 números.');
+  END IF;
+  IF length(regexp_replace(COALESCE(dados->>'cnpj', ''), '\D', '', 'g')) NOT IN (0, 14) THEN
+    RETURN jsonb_build_object('ok', false, 'mensagem', 'O CNPJ deve ter 14 números.');
   END IF;
 
   -- LGPD: sem aceite dos Termos e da Política de Privacidade não há cadastro.
@@ -145,8 +155,8 @@ BEGIN
     1,
     NULLIF(dados->>'id_categoria', '')::INT,
     COALESCE((dados->>'email_visivel')::BOOLEAN, true),
-    COALESCE(dados->>'cpf', ''),  COALESCE((dados->>'cpf_visivel')::BOOLEAN, false),
-    COALESCE(dados->>'cnpj', ''), COALESCE((dados->>'cnpj_visivel')::BOOLEAN, false),
+    regexp_replace(COALESCE(dados->>'cpf', ''),  '\D', '', 'g'), COALESCE((dados->>'cpf_visivel')::BOOLEAN, false),
+    regexp_replace(COALESCE(dados->>'cnpj', ''), '\D', '', 'g'), COALESCE((dados->>'cnpj_visivel')::BOOLEAN, false),
     COALESCE(dados->>'nome_fantasia', ''), COALESCE((dados->>'nome_fantasia_visivel')::BOOLEAN, true),
     COALESCE(dados->>'telefone1', ''), COALESCE((dados->>'telefone1_visivel')::BOOLEAN, true),
     COALESCE(dados->>'telefone2', ''), COALESCE((dados->>'telefone2_visivel')::BOOLEAN, false),
@@ -185,9 +195,40 @@ BEGIN
     );
   END IF;
 
-  -- 5. Vincula o usuário ao empreendimento criado
-  INSERT INTO usuario_empreendimento (id_usuario, id_empreendimento)
-  VALUES (v_usuario_id, v_emp_id);
+  -- 5. Vincula o usuário ao empreendimento criado.
+  --    Bancos criados por versões antigas têm usuario.id_tipo / usuario.id_situacao
+  --    (tabelas tipo_usuario e situacao_usuario) e uma chave composta
+  --    (id_usuario, id_tipo) em usuario_empreendimento, com id_tipo padrão 2
+  --    ("empreendimento"). Sem preencher o tipo do usuário, o vínculo é recusado
+  --    ("Este registro está ligado a outros..."). Só mexe nisso se essas colunas existirem.
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+             WHERE table_schema = 'public' AND table_name = 'usuario' AND column_name = 'id_tipo') THEN
+    v_tipo := 2;
+    IF to_regclass('public.tipo_usuario') IS NOT NULL THEN
+      EXECUTE 'SELECT id FROM public.tipo_usuario WHERE lower(nome) = ''empreendimento'' LIMIT 1' INTO v_tipo;
+      v_tipo := COALESCE(v_tipo, 2);
+    END IF;
+    EXECUTE 'UPDATE public.usuario SET id_tipo = COALESCE(id_tipo, $2) WHERE id = $1'
+      USING v_usuario_id, v_tipo;
+  END IF;
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+             WHERE table_schema = 'public' AND table_name = 'usuario' AND column_name = 'id_situacao') THEN
+    EXECUTE 'UPDATE public.usuario SET id_situacao = COALESCE(id_situacao, 1) WHERE id = $1'
+      USING v_usuario_id;
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+             WHERE table_schema = 'public' AND table_name = 'usuario_empreendimento' AND column_name = 'id_tipo')
+     AND EXISTS (SELECT 1 FROM information_schema.columns
+             WHERE table_schema = 'public' AND table_name = 'usuario' AND column_name = 'id_tipo') THEN
+    -- o vínculo repete o tipo do próprio usuário, que é o que a chave composta exige
+    EXECUTE 'INSERT INTO public.usuario_empreendimento (id_usuario, id_empreendimento, id_tipo) '
+         || 'SELECT id, $2, id_tipo FROM public.usuario WHERE id = $1'
+      USING v_usuario_id, v_emp_id;
+  ELSE
+    INSERT INTO usuario_empreendimento (id_usuario, id_empreendimento)
+    VALUES (v_usuario_id, v_emp_id);
+  END IF;
 
   -- Retorna sucesso com o ID do novo empreendimento
   RETURN jsonb_build_object(
