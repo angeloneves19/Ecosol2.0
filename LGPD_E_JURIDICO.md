@@ -38,7 +38,7 @@ Enquanto estiverem vazios, as páginas legais mostram um aviso amarelo e os bot�
 
 1. **Revisão jurídica** dos três textos e definição do controlador/encarregado (seção 1).
 2. **Supabase e transferência internacional:** confirme a região. Se for fora do Brasil, mantenha o texto da seção 5 da Política e, se possível, escolha `sa-east-1` (São Paulo) em projeto novo (a região não muda depois de criado).
-3. **CDN esm.sh:** o site baixa a biblioteca do Supabase do esm.sh, um serviço de terceiro que recebe o IP do visitante. Para eliminar, copie a biblioteca para dentro do site (`assets/vendor/`) e troque o import em `assets/js/supabase.js` (o seu arquivo local). Não fiz isso porque o seu `supabase.js` real não está no repositório. Se mudar, ajuste também a CSP (`script-src`).
+3. **Biblioteca do Supabase:** já vem junto com o site (`assets/vendor/supabase-js.esm.js`). O site não carrega mais código do `esm.sh` nem de outra CDN, então nenhum terceiro recebe o IP do visitante por causa disso.
 4. **ViaCEP:** ao digitar o CEP, ele é enviado ao ViaCEP. Está declarado na Política. Pode remover a função se quiserem zero terceiros.
 5. **Fotos enviadas por empreendedores:** o aceite dos Termos declara que eles têm o direito de usar a imagem, mas a plataforma é responsável por **remover rápido** quando avisada (Marco Civil, arts. 19 e 21). Tenham o e-mail de denúncias funcionando e um responsável que o leia.
 6. **Cadastros recusados e dados antigos:** defina por quanto tempo guardar e apague depois (rotina manual, p. ex. a cada 6 meses).
@@ -48,3 +48,5 @@ Enquanto estiverem vazios, as páginas legais mostram um aviso amarelo e os bot�
 10. **Incidente de segurança:** tenham um responsável e o prazo de comunicação à ANPD e aos titulares (art. 48). Nunca coloquem a chave `service_role` no site e mantenham `assets/js/supabase.js` fora do Git.
 11. **Menores:** o cadastro é para maiores de 18 anos (Termos, seção 2). Não há verificação de idade.
 12. **Texto "A equipe do IFRS Campus Viamão revisa o cadastro":** confirmem que é verdade e quem revisa.
+
+11. **Registro de atividade (`log_atividade`):** o `09_auditoria.sql` guarda quem mudou a situação de empreendimentos, itens e administradores (identificador da conta, data e situação antes e depois, sem nome, e-mail nem documento). Só administrador ativo lê. Cite isso na Política de Privacidade (finalidade: segurança e prestação de contas) e defina por quanto tempo guarda (sugestão no próprio arquivo: 1 ano).

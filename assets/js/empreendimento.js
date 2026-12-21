@@ -157,7 +157,7 @@ if (dadosId.length) {
 // Endereços marcados como visíveis pelo empreendimento
 var endRes = await supabase
   .from('endereco_publico')
-  .select('rua, numero, complemento, bairro, cidade, uf, seq, latitude, longitude, coordenadas_visivel')
+  .select('rua, numero, complemento, bairro, cidade, uf, seq')
   .eq('id_empreendimento', empId)
   .eq('visivel', true)
   .order('seq')
@@ -171,8 +171,10 @@ if (enderecosVisiveis.length) {
     var div = document.createElement('div')
     div.className = 'emp-contato-item'
     var mapa = ''
-    if (e.coordenadas_visivel && e.latitude != null && e.longitude != null && isFinite(e.latitude) && isFinite(e.longitude)) {
-      mapa = '<a href="https://www.google.com/maps?q=' + Number(e.latitude) + ',' + Number(e.longitude) + '" target="_blank" rel="noopener noreferrer" style="font-size:.8rem;color:var(--verde-texto)">Ver no mapa</a>'
+    // O link do mapa usa o endereço escrito, sem coordenadas
+    var enderecoBusca = [e.rua, e.numero, e.bairro, e.cidade, e.uf].filter(Boolean).join(', ')
+    if (e.rua && e.cidade) {
+      mapa = '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(enderecoBusca) + '" target="_blank" rel="noopener noreferrer" style="font-size:.8rem;color:var(--verde-texto)">Ver no mapa</a>'
     }
     div.innerHTML = '<div class="emp-contato-info"><span class="emp-contato-valor">' + escapar(linha1) + '</span><span class="emp-contato-label">' + escapar(linha2) + '</span>' + mapa + '</div>'
     listaEndEl.appendChild(div)

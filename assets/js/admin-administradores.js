@@ -65,10 +65,10 @@ async function carregarEquipe() {
       <span class="adm-status ${ativo ? 'ativo' : 'inativo'}">${ativo ? 'Ativo' : 'Inativo'}</span>
       ${ehEu ? '' : `
         <div class="equipe-acoes">
-          <button class="botao ghost pequeno btn-toggle" data-id="${u.id}" data-sit="${adm.situacao}">
+          <button class="botao ghost pequeno btn-toggle" data-id="${escapar(String(u.id))}" data-sit="${escapar(String(adm.situacao))}">
             ${ativo ? 'Inativar' : 'Reativar'}
           </button>
-          <button class="botao danger pequeno btn-remover" data-id="${u.id}" data-nome="${escapar(u.nome)}">
+          <button class="botao danger pequeno btn-remover" data-id="${escapar(String(u.id))}" data-nome="${escapar(u.nome)}">
             Remover
           </button>
         </div>
@@ -210,7 +210,7 @@ async function criarContaIsolada(email, password, nome) {
   const url = configSupabase.SUPABASE_URL
   const chave = configSupabase.SUPABASE_ANON_KEY
   if (!url || !chave) return supabase.auth.signUp({ email, password, options: { data: { nome } } })
-  const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.45.4')
+  const { createClient } = await import('../vendor/supabase-js.esm.js')
   const isolado = createClient(url, chave, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'trama-criacao-admin' }
   })

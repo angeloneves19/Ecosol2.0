@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cadastro recusado — Trama Viamão</title>
   <link rel="stylesheet" href="../assets/css/style.css">
@@ -38,20 +38,7 @@
 
 
 <script type="module" src="../assets/js/dados-legais.js"></script>
-<script type="module">
-  import { meuEmpreendimento } from '../assets/js/sessao.js'
-  import { escapar } from '../assets/js/util.js'
-  // Mostra o motivo escrito pelo administrador, quando houver
-  try {
-    const dados = await meuEmpreendimento()
-    const motivo = dados?.empreendimento?.motivo_situacao
-    if (motivo) {
-      const p = document.createElement('p')
-      p.innerHTML = '<strong>Motivo informado pela equipe:</strong> ' + escapar(motivo)
-      document.querySelector('.status-card h1').insertAdjacentElement('afterend', p)
-    }
-  } catch (e) { /* sem login ou sem conexão: a página continua valendo sem o motivo */ }
-</script>
+<script type="module" src="../assets/js/pg-status-recusado.js"></script>
 
 </body>
 </html>

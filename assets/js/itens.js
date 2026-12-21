@@ -48,8 +48,8 @@ function renderTabela(itens) {
       <td><span style="font-size:.82rem;color:var(--muted)">${new Date(it.criado_em).toLocaleDateString('pt-BR')}</span></td>
       <td>
         <div class="acoes-tabela">
-          <a href="item-form.html?id=${it.id}" class="botao vazado pequeno">Editar</a>
-          <a href="item.html?id=${it.id}" class="botao ghost pequeno">Ver</a>
+          <a href="item-form.html?id=${Number(it.id)}" class="botao vazado pequeno">Editar</a>
+          <a href="item.html?id=${Number(it.id)}" class="botao ghost pequeno">Ver</a>
         </div>
       </td>
     </tr>`

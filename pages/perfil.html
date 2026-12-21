@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Meu Perfil — Trama Viamão</title>
   <link rel="stylesheet" href="../assets/css/style.css">
@@ -89,11 +89,11 @@
       <div class="form-grid">
         <div class="campo">
           <label>Nome completo</label>
-          <input type="text" id="campo-nome" placeholder="Seu nome">
+          <input maxlength="120" type="text" id="campo-nome" placeholder="Seu nome">
         </div>
         <div class="campo">
           <label>E-mail</label>
-          <input type="email" id="campo-email" placeholder="seu@email.com" disabled style="opacity:.7;cursor:not-allowed">
+          <input maxlength="254" type="email" id="campo-email" placeholder="seu@email.com" disabled style="opacity:.7;cursor:not-allowed">
           <small>O e-mail não pode ser alterado aqui.</small>
         </div>
       </div>
@@ -120,7 +120,7 @@
           <input type="file" id="input-foto" accept="image/*" style="display:none">
           <div class="campo">
             <label>Nome do empreendimento</label>
-            <input type="text" id="emp-nome" placeholder="Nome do seu negócio">
+            <input maxlength="120" type="text" id="emp-nome" placeholder="Nome do seu negócio">
           </div>
         </div>
       </div>
@@ -128,7 +128,7 @@
       <div class="form-grid">
         <div class="campo">
           <label>Descrição</label>
-          <textarea id="emp-descricao" rows="3" placeholder="Fale sobre seu empreendimento…"></textarea>
+          <textarea maxlength="2000" id="emp-descricao" rows="3" placeholder="Fale sobre seu empreendimento…"></textarea>
         </div>
         <div class="campo">
           <label for="emp-categoria">Categoria</label>
@@ -156,7 +156,7 @@
       <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
         <div class="campo">
           <label>WhatsApp principal</label>
-          <input type="tel" id="emp-whatsapp1" placeholder="(51) 99999-0000">
+          <input maxlength="20" type="tel" id="emp-whatsapp1" placeholder="(51) 99999-0000">
         </div>
         <label class="campo-check" title="Exibir no site">
           <input type="checkbox" id="emp-whatsapp1-vis">
@@ -168,7 +168,7 @@
       <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
         <div class="campo">
           <label>WhatsApp 2</label>
-          <input type="tel" id="emp-whatsapp2" placeholder="(51) 99999-0000">
+          <input maxlength="20" type="tel" id="emp-whatsapp2" placeholder="(51) 99999-0000">
         </div>
         <label class="campo-check" title="Exibir no site">
           <input type="checkbox" id="emp-whatsapp2-vis">
@@ -180,7 +180,7 @@
       <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
         <div class="campo">
           <label>WhatsApp 3</label>
-          <input type="tel" id="emp-whatsapp3" placeholder="(51) 99999-0000">
+          <input maxlength="20" type="tel" id="emp-whatsapp3" placeholder="(51) 99999-0000">
         </div>
         <label class="campo-check" title="Exibir no site">
           <input type="checkbox" id="emp-whatsapp3-vis">
@@ -192,7 +192,7 @@
       <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
         <div class="campo">
           <label>Telefone principal</label>
-          <input type="tel" id="emp-telefone" placeholder="(51) 3333-0000">
+          <input maxlength="20" type="tel" id="emp-telefone" placeholder="(51) 3333-0000">
         </div>
         <label class="campo-check" title="Exibir no site">
           <input type="checkbox" id="emp-telefone1-vis">
@@ -204,7 +204,7 @@
       <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
         <div class="campo">
           <label>Telefone 2</label>
-          <input type="tel" id="emp-telefone2" placeholder="(51) 3333-0000">
+          <input maxlength="20" type="tel" id="emp-telefone2" placeholder="(51) 3333-0000">
         </div>
         <label class="campo-check" title="Exibir no site">
           <input type="checkbox" id="emp-telefone2-vis">
@@ -216,7 +216,7 @@
       <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
         <div class="campo">
           <label>Telefone 3</label>
-          <input type="tel" id="emp-telefone3" placeholder="(51) 3333-0000">
+          <input maxlength="20" type="tel" id="emp-telefone3" placeholder="(51) 3333-0000">
         </div>
         <label class="campo-check" title="Exibir no site">
           <input type="checkbox" id="emp-telefone3-vis">
@@ -228,7 +228,7 @@
       <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
         <div class="campo">
           <label>Razão social</label>
-          <input type="text" id="emp-razao-social" placeholder="Razão social ou nome jurídico">
+          <input maxlength="120" type="text" id="emp-razao-social" placeholder="Razão social ou nome jurídico">
         </div>
         <label class="campo-check" title="Exibir no site">
           <input type="checkbox" id="emp-razao-social-vis">
@@ -239,7 +239,7 @@
       <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
         <div class="campo">
           <label>E-mail de contato do empreendimento</label>
-          <input type="email" id="emp-email" placeholder="contato@seunegocio.com.br" autocomplete="off">
+          <input maxlength="254" type="email" id="emp-email" placeholder="contato@seunegocio.com.br" autocomplete="off">
         </div>
         <label class="campo-check" title="Exibir no site">
           <input type="checkbox" id="emp-email-vis">
@@ -261,7 +261,7 @@
       <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
         <div class="campo">
           <label>Nome fantasia</label>
-          <input type="text" id="emp-fantasia" placeholder="Como o público conhece o negócio">
+          <input maxlength="120" type="text" id="emp-fantasia" placeholder="Como o público conhece o negócio">
         </div>
         <label class="campo-check" title="Exibir no site">
           <input type="checkbox" id="emp-fantasia-vis">
@@ -272,7 +272,7 @@
       <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
         <div class="campo">
           <label>Site</label>
-          <input type="text" id="emp-site" placeholder="www.meusite.com.br" inputmode="url" autocomplete="off">
+          <input maxlength="200" type="text" id="emp-site" placeholder="www.meusite.com.br" inputmode="url" autocomplete="off">
         </div>
         <label class="campo-check" title="Exibir no site">
           <input type="checkbox" id="emp-site-vis">
@@ -283,7 +283,7 @@
       <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
         <div class="campo">
           <label>Facebook</label>
-          <input type="text" id="emp-facebook" placeholder="facebook.com/meunegocio" autocomplete="off">
+          <input maxlength="200" type="text" id="emp-facebook" placeholder="facebook.com/meunegocio" autocomplete="off">
         </div>
         <label class="campo-check" title="Exibir no site">
           <input type="checkbox" id="emp-facebook-vis">
@@ -294,7 +294,7 @@
       <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
         <div class="campo">
           <label>Instagram</label>
-          <input type="text" id="emp-instagram" placeholder="@meunegocio" autocomplete="off">
+          <input maxlength="200" type="text" id="emp-instagram" placeholder="@meunegocio" autocomplete="off">
         </div>
         <label class="campo-check" title="Exibir no site">
           <input type="checkbox" id="emp-instagram-vis">

@@ -2,7 +2,7 @@ import { supabase } from './supabase.js'
 import { meuEmpreendimento, ligarBotaoSair, SITUACOES } from './sessao.js'
 import {
   escapar, mensagemErro, apenasDigitos, mascaraTelefone, mascaraCep, mascaraDocumento, tipoDocumento,
-  ligarMascara, lerCoordenadas, formatarCoordenadas, normalizarSite, normalizarRede
+  ligarMascara, normalizarSite, normalizarRede
 } from './util.js'
 
 const mnavSair = document.getElementById('mnav-sair-emp')
@@ -44,13 +44,6 @@ function criarCartaoEndereco(end) {
       <div class="campo"><label>Bairro</label>
         <input type="text" class="end-bairro" placeholder="Bairro"></div>
     </div>
-    <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end;gap:8px">
-      <div class="campo"><label>Coordenadas do Google Maps</label>
-        <input type="text" class="end-coord" placeholder="-30.0808, -51.0219" autocomplete="off"></div>
-      <label class="campo-check" title="Mostrar o ponto no mapa do site">
-        <input type="checkbox" class="end-coord-vis"><span>Visível no site</span>
-      </label>
-    </div>
     <div class="form-grid" style="grid-template-columns:1fr 1fr auto;align-items:end;gap:8px">
       <div class="campo"><label>UF</label>
         <input type="text" class="end-uf" placeholder="RS" maxlength="2" style="text-transform:uppercase"></div>
@@ -68,8 +61,6 @@ function criarCartaoEndereco(end) {
   q('.end-bairro').value      = end?.bairro || ''
   q('.end-uf').value          = end?.uf || ''
   q('.end-visivel').checked   = end ? end.visivel !== false : true
-  q('.end-coord').value       = formatarCoordenadas(end?.latitude, end?.longitude)
-  q('.end-coord-vis').checked = end ? end.coordenadas_visivel === true : false
 
   q('.end-cep').addEventListener('input', e => { e.target.value = formatarCep(e.target.value) })
   q('.end-cep').addEventListener('blur', async e => {
@@ -110,11 +101,6 @@ function lerEnderecos(empId) {
     const cep = q('.end-cep').value.replace(/\D/g, '') || null
     const rua = q('.end-rua').value.trim() || null
     if (!rua && !cep) return // cartão vazio é ignorado
-    const coord = lerCoordenadas(q('.end-coord').value)
-    if (coord === 'invalido') {
-      q('.end-coord').focus()
-      throw new Error('Não entendi as coordenadas de um dos endereços. Copie do Google Maps no formato -30.0808, -51.0219.')
-    }
     lista.push({
       id: card.dataset.id ? Number(card.dataset.id) : null,
       dados: {
@@ -126,9 +112,10 @@ function lerEnderecos(empId) {
         cidade:      q('.end-cidade').value.trim() || null,
         uf:          q('.end-uf').value.trim().toUpperCase().slice(0, 2) || null,
         visivel:     q('.end-visivel').checked,
-        latitude:    coord ? coord.lat : null,
-        longitude:   coord ? coord.lng : null,
-        coordenadas_visivel: q('.end-coord-vis').checked
+        // O site não pede mais coordenadas: ao salvar, apaga as que existiam de antes
+        latitude:    null,
+        longitude:   null,
+        coordenadas_visivel: false
       }
     })
   })
@@ -180,13 +167,33 @@ async function init() {
   document.getElementById('campo-email').value = info?.email || ''
   ligarBotaoSair()
 
-  if (emp?.foto_url) {
-    const imgHtml = `<img src="${escapar(emp.foto_url)}" alt="${escapar(emp.nome)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
-    const sbFoto = document.getElementById('sidebar-inicial')?.parentElement
-    if (sbFoto) sbFoto.innerHTML = imgHtml
-    const topoAv = document.getElementById('topo-inicial')?.parentElement
-    if (topoAv) topoAv.innerHTML = imgHtml
+  // Barra lateral e topo: guardamos os círculos de antemão, porque ao trocar a
+  // inicial por uma foto o elemento da inicial deixa de existir.
+  const circuloLateral = document.getElementById('sidebar-inicial')?.parentElement
+  const circuloTopo = document.getElementById('topo-inicial')?.parentElement
+  let temFotoNoCirculo = false
+
+  // Atualiza na hora o nome (e a inicial) mostrados no topo e na lateral
+  function mostrarNomeNoPainel(novoNome) {
+    const n = novoNome || info?.email || '?'
+    document.getElementById('topo-nome').textContent = n
+    document.getElementById('sidebar-nome').textContent = n
+    if (!temFotoNoCirculo) {
+      const i = n[0].toUpperCase()
+      const a = document.getElementById('topo-inicial'); if (a) a.textContent = i
+      const b = document.getElementById('sidebar-inicial'); if (b) b.textContent = i
+    }
   }
+
+  // Atualiza na hora a foto mostrada no topo e na lateral
+  function mostrarFotoNoPainel(url, texto) {
+    const imgHtml = `<img src="${escapar(url)}" alt="${escapar(texto || '')}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
+    if (circuloLateral) circuloLateral.innerHTML = imgHtml
+    if (circuloTopo) circuloTopo.innerHTML = imgHtml
+    temFotoNoCirculo = true
+  }
+
+  if (emp?.foto_url) mostrarFotoNoPainel(emp.foto_url, emp.nome)
 
   const { data: cats } = await supabase.from('categoria_de_empreendimento').select('id, nome').order('nome')
   const sel = document.getElementById('emp-categoria')
@@ -293,10 +300,14 @@ async function init() {
     const path = `empreendimentos/${empId}/logo.${ext}`
     const { error } = await supabase.storage.from('fotos').upload(path, file, { upsert: true })
     if (error) { alert(mensagemErro(error, 'Não foi possível enviar a foto.')); return }
-    const { data: { publicUrl } } = supabase.storage.from('fotos').getPublicUrl(path)
-    await supabase.from('empreendimento').update({ foto_url: publicUrl }).eq('id', empId)
+    const { data: { publicUrl: urlBase } } = supabase.storage.from('fotos').getPublicUrl(path)
+    // A foto nova usa o mesmo endereço da antiga. O ?v= obriga o navegador a buscar a nova.
+    const publicUrl = urlBase + '?v=' + Date.now()
+    const { error: errFoto } = await supabase.from('empreendimento').update({ foto_url: publicUrl }).eq('id', empId)
+    if (errFoto) { alert(mensagemErro(errFoto, 'A foto foi enviada, mas não foi possível salvar.')); return }
     document.getElementById('emp-foto-preview').innerHTML =
       `<img src="${escapar(publicUrl)}" alt="Foto" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
+    mostrarFotoNoPainel(publicUrl, document.getElementById('emp-nome')?.value)
   })
 
   document.getElementById('btn-salvar').addEventListener('click', async () => {
@@ -378,6 +389,7 @@ async function init() {
     if (eu) {
       alert(mensagemErro(eu, 'Não foi possível salvar o perfil.'))
     } else {
+      mostrarNomeNoPainel(novoNome)
       const msgDiv = document.getElementById('msg-topo')
       msgDiv.innerHTML = '<div class="aviso ok"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Perfil atualizado com sucesso!</div>'
       msgDiv.style.display = 'block'

@@ -1,7 +1,7 @@
 import { supabase } from './supabase.js'
 import {
   traduzirErroAuth, mensagemErro, apenasDigitos, mascaraTelefone, mascaraCep, mascaraDocumento,
-  tipoDocumento, ligarMascara, lerCoordenadas, normalizarSite, normalizarRede
+  tipoDocumento, ligarMascara, normalizarSite, normalizarRede
 } from './util.js'
 import { salvarCadastroPendente } from './sessao.js'
 import { LEGAL } from './dados-legais.js'
@@ -97,11 +97,6 @@ function coletarFormulario() {
   if (apenasDigitos(val('campo-cep')).length !== 8) { $('campo-cep').focus(); return { erro: 'O CEP deve ter 8 números.' } }
   if (val('campo-uf').length !== 2) { $('campo-uf').focus(); return { erro: 'Use a sigla do estado com 2 letras, por exemplo RS.' } }
 
-  const coord = lerCoordenadas(val('campo-coord'))
-  if (coord === 'invalido') {
-    $('campo-coord').focus()
-    return { erro: 'Não entendi as coordenadas. Copie do Google Maps no formato -30.0808, -51.0219.' }
-  }
   if (!$('campo-termos').checked) return { erro: 'Para continuar, aceite os Termos de Uso e a Política de Privacidade.' }
 
   const doc = val('campo-documento')
@@ -138,10 +133,7 @@ function coletarFormulario() {
       bairro:      val('campo-bairro'),
       cidade:      val('campo-cidade'),
       uf:          val('campo-uf').toUpperCase(),
-      visivel:     $('campo-end-vis').checked,
-      latitude:    coord ? coord.lat : null,
-      longitude:   coord ? coord.lng : null,
-      coordenadas_visivel: vis('campo-coord')
+      visivel:     $('campo-end-vis').checked
     }
   }
   return { dados, email, senha: $('campo-senha').value }

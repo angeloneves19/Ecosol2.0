@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Criar Conta — Trama Viamão</title>
   <link rel="stylesheet" href="../assets/css/style.css">
@@ -68,13 +68,13 @@
       <div class="form-grid">
         <div class="campo">
           <label for="campo-nome">Seu nome completo <span class="obrig">*</span></label>
-          <input type="text" id="campo-nome" placeholder="Nome Sobrenome" required autocomplete="name">
+          <input maxlength="120" type="text" id="campo-nome" placeholder="Nome Sobrenome" required autocomplete="name">
         </div>
       </div>
       <div class="linha-vis">
         <div class="campo">
           <label for="campo-email">E-mail (será o teu login) <span class="obrig" title="Obrigatório">*</span></label>
-          <input type="email" id="campo-email" placeholder="seu@email.com" required autocomplete="email">
+          <input maxlength="254" type="email" id="campo-email" placeholder="seu@email.com" required autocomplete="email">
         </div>
         <label class="campo-check" title="Mostrar no site público">
           <input type="checkbox" id="campo-email-vis"><span>Visível no site</span>
@@ -95,7 +95,7 @@
         <legend>2. Sobre o empreendimento</legend>
       <div class="campo">
         <label for="campo-emp-nome">Nome do empreendimento <span class="obrig">*</span></label>
-        <input type="text" id="campo-emp-nome" placeholder="Ex: Cooperativa de Artesãos de Viamão" required>
+        <input maxlength="120" type="text" id="campo-emp-nome" placeholder="Ex: Cooperativa de Artesãos de Viamão" required>
       </div>
       <div class="campo">
         <label for="campo-categoria">Categoria <span class="obrig">*</span></label>
@@ -115,7 +115,7 @@
       <div class="linha-vis">
         <div class="campo">
           <label for="campo-fantasia">Nome fantasia</label>
-          <input type="text" id="campo-fantasia" placeholder="Como o público conhece o negócio">
+          <input maxlength="120" type="text" id="campo-fantasia" placeholder="Como o público conhece o negócio">
         </div>
         <label class="campo-check" title="Mostrar no site público">
           <input type="checkbox" id="campo-fantasia-vis"><span>Visível no site</span>
@@ -123,7 +123,7 @@
       </div>
       <div class="campo">
         <label for="campo-descricao">Descrição</label>
-        <textarea id="campo-descricao" rows="3" placeholder="Conte o que o empreendimento faz e vende…"></textarea>
+        <textarea maxlength="2000" id="campo-descricao" rows="3" placeholder="Conte o que o empreendimento faz e vende…"></textarea>
       </div>
       </fieldset>
       <fieldset class="cad-grupo">
@@ -132,7 +132,7 @@
       <div class="linha-vis">
         <div class="campo">
           <label for="campo-telefone">Telefone principal <span class="obrig" title="Obrigatório">*</span></label>
-          <input type="tel" id="campo-telefone" placeholder="(51) 3333-0000" required inputmode="tel" autocomplete="tel">
+          <input maxlength="20" type="tel" id="campo-telefone" placeholder="(51) 3333-0000" required inputmode="tel" autocomplete="tel">
         </div>
         <label class="campo-check" title="Mostrar no site público">
           <input type="checkbox" id="campo-telefone-vis"><span>Visível no site</span>
@@ -141,7 +141,7 @@
       <div class="linha-vis">
         <div class="campo">
           <label for="campo-telefone2">Telefone 2</label>
-          <input type="tel" id="campo-telefone2" placeholder="(51) 3333-0000" inputmode="tel">
+          <input maxlength="20" type="tel" id="campo-telefone2" placeholder="(51) 3333-0000" inputmode="tel">
         </div>
         <label class="campo-check" title="Mostrar no site público">
           <input type="checkbox" id="campo-telefone2-vis"><span>Visível no site</span>
@@ -150,7 +150,7 @@
       <div class="linha-vis">
         <div class="campo">
           <label for="campo-telefone3">Telefone 3</label>
-          <input type="tel" id="campo-telefone3" placeholder="(51) 3333-0000" inputmode="tel">
+          <input maxlength="20" type="tel" id="campo-telefone3" placeholder="(51) 3333-0000" inputmode="tel">
         </div>
         <label class="campo-check" title="Mostrar no site público">
           <input type="checkbox" id="campo-telefone3-vis"><span>Visível no site</span>
@@ -159,7 +159,7 @@
       <div class="linha-vis">
         <div class="campo">
           <label for="campo-whatsapp1">WhatsApp principal</label>
-          <input type="tel" id="campo-whatsapp1" placeholder="(51) 99999-0000" inputmode="tel">
+          <input maxlength="20" type="tel" id="campo-whatsapp1" placeholder="(51) 99999-0000" inputmode="tel">
         </div>
         <label class="campo-check" title="Mostrar no site público">
           <input type="checkbox" id="campo-whatsapp1-vis"><span>Visível no site</span>
@@ -168,7 +168,7 @@
       <div class="linha-vis">
         <div class="campo">
           <label for="campo-whatsapp2">WhatsApp 2</label>
-          <input type="tel" id="campo-whatsapp2" placeholder="(51) 99999-0000" inputmode="tel">
+          <input maxlength="20" type="tel" id="campo-whatsapp2" placeholder="(51) 99999-0000" inputmode="tel">
         </div>
         <label class="campo-check" title="Mostrar no site público">
           <input type="checkbox" id="campo-whatsapp2-vis"><span>Visível no site</span>
@@ -177,7 +177,7 @@
       <div class="linha-vis">
         <div class="campo">
           <label for="campo-whatsapp3">WhatsApp 3</label>
-          <input type="tel" id="campo-whatsapp3" placeholder="(51) 99999-0000" inputmode="tel">
+          <input maxlength="20" type="tel" id="campo-whatsapp3" placeholder="(51) 99999-0000" inputmode="tel">
         </div>
         <label class="campo-check" title="Mostrar no site público">
           <input type="checkbox" id="campo-whatsapp3-vis"><span>Visível no site</span>
@@ -186,7 +186,7 @@
       <div class="linha-vis">
         <div class="campo">
           <label for="campo-site">Site</label>
-          <input type="text" id="campo-site" placeholder="www.meusite.com.br" inputmode="url" autocomplete="off">
+          <input maxlength="200" type="text" id="campo-site" placeholder="www.meusite.com.br" inputmode="url" autocomplete="off">
         </div>
         <label class="campo-check" title="Mostrar no site público">
           <input type="checkbox" id="campo-site-vis"><span>Visível no site</span>
@@ -195,7 +195,7 @@
       <div class="linha-vis">
         <div class="campo">
           <label for="campo-facebook">Facebook</label>
-          <input type="text" id="campo-facebook" placeholder="facebook.com/meunegocio" autocomplete="off">
+          <input maxlength="200" type="text" id="campo-facebook" placeholder="facebook.com/meunegocio" autocomplete="off">
         </div>
         <label class="campo-check" title="Mostrar no site público">
           <input type="checkbox" id="campo-facebook-vis"><span>Visível no site</span>
@@ -204,7 +204,7 @@
       <div class="linha-vis">
         <div class="campo">
           <label for="campo-instagram">Instagram</label>
-          <input type="text" id="campo-instagram" placeholder="@meunegocio" autocomplete="off">
+          <input maxlength="200" type="text" id="campo-instagram" placeholder="@meunegocio" autocomplete="off">
         </div>
         <label class="campo-check" title="Mostrar no site público">
           <input type="checkbox" id="campo-instagram-vis"><span>Visível no site</span>
@@ -221,27 +221,27 @@
         </div>
         <div class="campo">
           <label for="campo-cidade">Cidade <span class="obrig">*</span></label>
-          <input type="text" id="campo-cidade" placeholder="Viamão" required autocomplete="address-level2">
+          <input maxlength="80" type="text" id="campo-cidade" placeholder="Viamão" required autocomplete="address-level2">
         </div>
       </div>
       <div class="form-grid" style="grid-template-columns:2fr 1fr">
         <div class="campo">
           <label for="campo-rua">Rua <span class="obrig">*</span></label>
-          <input type="text" id="campo-rua" placeholder="Nome da rua" required autocomplete="address-line1">
+          <input maxlength="150" type="text" id="campo-rua" placeholder="Nome da rua" required autocomplete="address-line1">
         </div>
         <div class="campo">
           <label for="campo-numero">Número <span class="obrig">*</span></label>
-          <input type="text" id="campo-numero" placeholder="123" required>
+          <input maxlength="20" type="text" id="campo-numero" placeholder="123" required>
         </div>
       </div>
       <div class="form-grid">
         <div class="campo">
           <label for="campo-complemento">Complemento</label>
-          <input type="text" id="campo-complemento" placeholder="Sala, bloco, fundos…">
+          <input maxlength="80" type="text" id="campo-complemento" placeholder="Sala, bloco, fundos…">
         </div>
         <div class="campo">
           <label for="campo-bairro">Bairro</label>
-          <input type="text" id="campo-bairro" placeholder="Bairro" autocomplete="address-level3">
+          <input maxlength="80" type="text" id="campo-bairro" placeholder="Bairro" autocomplete="address-level3">
         </div>
       </div>
       <div class="linha-vis">
@@ -251,15 +251,6 @@
         </div>
         <label class="campo-check" title="Mostrar este endereço no site público">
           <input type="checkbox" id="campo-end-vis"><span>Visível no site</span>
-        </label>
-      </div>
-      <div class="linha-vis">
-        <div class="campo">
-          <label for="campo-coord">Coordenadas do Google Maps</label>
-          <input type="text" id="campo-coord" placeholder="-30.0808, -51.0219" autocomplete="off"><small class="ajuda">No Google Maps, clique com o botão direito no local e copie os números. Ajudam a busca por distância.</small>
-        </div>
-        <label class="campo-check" title="Mostrar no site público">
-          <input type="checkbox" id="campo-coord-vis"><span>Visível no site</span>
         </label>
       </div>
       </fieldset>

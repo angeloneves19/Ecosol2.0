@@ -20,11 +20,13 @@ Este guia explica **passo a passo** como criar todo o banco de dados do zero no 
 | 3 | `03_funcoes.sql` | Funções do empreendimento: cadastro (grava tudo de uma vez) e pausar/reativar |
 | 4 | `04_seed.sql` | Dados iniciais: naturezas, categorias, tipos de item e textos da home |
 | 5 | `06_storage.sql` | Bucket `fotos` e as regras de envio de foto |
+| 6 | `09_auditoria.sql` | Registro de atividade: guarda quem mudou a situação de empreendimentos, itens e administradores. Só admin ativo lê |
+| 7 | `10_validacao_servidor.sql` | Limites no próprio banco: tamanho de texto, preço e estoque sem valor negativo, links sem `javascript:` |
 | só se precisar | `05_migration_v2.sql` | **Só para banco que já existia antes desta versão.** Instalação nova não usa |
 | só para recomeçar | `RESETAR_DADOS.sql` | **Apaga os dados de teste** (empreendimentos, itens, contas que não são admin, categorias e tipos) e recria os catálogos conforme a especificação. Mantém os administradores. Não desfaz |
 | opcional | `seed_demo.sql` | 10 empreendimentos, 30 itens e fotos de exemplo, para demonstração |
 
-> **Banco já criado antes desta versão?** Rode `05_migration_v2.sql`, depois `08_compat_banco_antigo.sql`, `02_rls.sql`, `03_funcoes.sql` e `06_storage.sql` (todos podem ser executados de novo sem problema). O `08` alinha os códigos de situação (pausado, excluído...) em bancos antigos que têm tabelas `situacao_*`; em banco novo ele não faz nada.
+> **Banco já criado antes desta versão?** Rode `05_migration_v2.sql`, depois `08_compat_banco_antigo.sql`, `02_rls.sql`, `03_funcoes.sql`, `06_storage.sql`, `09_auditoria.sql` e `10_validacao_servidor.sql` (todos podem ser executados de novo sem problema). O `08` alinha os códigos de situação (pausado, excluído...) em bancos antigos que têm tabelas `situacao_*`; em banco novo ele não faz nada.
 
 ---
 
@@ -239,7 +241,7 @@ Faça estes testes na ordem para confirmar que tudo está funcionando:
 
 ### ✅ Teste 2 — Cadastro de empreendimento funciona
 - Acesse `pages/cadastrar.html`
-- Preencha o formulário. Ele pede: nome, e-mail, senha (e repetir), nome do empreendimento, categoria, CPF ou CNPJ, nome fantasia, descrição, até 3 telefones, até 3 WhatsApps, site, Facebook, Instagram, endereço completo (o CEP preenche rua, cidade e estado sozinho) e coordenadas do Google Maps. Cada dado tem a caixa **"Visível no site"**
+- Preencha o formulário. Ele pede: nome, e-mail, senha (e repetir), nome do empreendimento, categoria, CPF ou CNPJ, nome fantasia, descrição, até 3 telefones, até 3 WhatsApps, site, Facebook, Instagram, endereço completo (o CEP preenche rua, cidade e estado sozinho). Cada dado tem a caixa **"Visível no site"**
 - Após o cadastro, você deve ser redirecionado para `status-pendente.html`
 - No Supabase → Table Editor → `empreendimento`, o novo registro aparece com `id_situacao = 1`, e em `endereco` aparece o endereço informado
 
@@ -381,7 +383,7 @@ A especificação v1.4 prevê só: autônomo, pessoa física, pessoa jurídica, 
 Acontece em bancos criados por versões antigas, em que `item_tipo_de_item` tinha as colunas `id_item`, `id_tipo` e `id_natureza`. O `05_migration_v2.sql` atual já resolve: renomeia `id_tipo` para `id_tipo_de_item`, refaz a chave primária e mantém os vínculos que já existiam. Use a versão mais nova do arquivo e rode tudo de novo.
 
 ### "O cadastro dá erro citando o nome de uma coluna"
-O banco foi criado por uma versão antiga e tem colunas a mais. Rode o `05_migration_v2.sql`, depois `08_compat_banco_antigo.sql`, `02_rls.sql`, `03_funcoes.sql` e `06_storage.sql` (nesta ordem).
+O banco foi criado por uma versão antiga e tem colunas a mais. Rode o `05_migration_v2.sql`, depois `08_compat_banco_antigo.sql`, `02_rls.sql`, `03_funcoes.sql`, `06_storage.sql`, `09_auditoria.sql` e `10_validacao_servidor.sql` (nesta ordem).
 
 ### "Produto e serviço aparecem trocados"
 Rode `SELECT id, nome FROM natureza_de_item ORDER BY id;`. O correto é `1 produto` e `2 servico`.

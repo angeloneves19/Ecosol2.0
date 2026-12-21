@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Item — Trama Viamão</title>
   <link rel="stylesheet" href="../assets/css/style.css">
@@ -89,7 +89,7 @@
       <div class="form-grid">
         <div class="campo">
           <label>Nome do item <span class="req">*</span></label>
-          <input type="text" id="item-nome" placeholder="Ex: Pão de queijo artesanal">
+          <input maxlength="120" type="text" id="item-nome" placeholder="Ex: Pão de queijo artesanal">
         </div>
         <div class="campo">
           <label>Natureza <span class="req">*</span></label>
@@ -111,7 +111,7 @@
       </div>
       <div class="campo">
         <label>Descrição</label>
-        <textarea id="item-descricao" rows="4" placeholder="Descreva o produto ou serviço com detalhes…"></textarea>
+        <textarea maxlength="2000" id="item-descricao" rows="4" placeholder="Descreva o produto ou serviço com detalhes…"></textarea>
       </div>
     </div>
 
