@@ -157,9 +157,9 @@
           <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
         </div>
         <div class="stat-body">
-          <div class="stat-num" id="stat-pend-itens">—</div>
-          <div class="stat-label">Itens pendentes</div>
-          <div class="stat-delta down">aguardando revisão</div>
+          <div class="stat-num" id="stat-susp-itens">—</div>
+          <div class="stat-label">Itens suspensos</div>
+          <div class="stat-delta down">fora da busca</div>
           <div class="stat-bar"><div class="stat-bar-fill laranja" style="width:25%"></div></div>
         </div>
       </div>
@@ -201,7 +201,7 @@
               <div class="atalho-icone">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg>
               </div>
-              Moderar itens
+              Gerenciar itens
             </div>
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </a>
@@ -227,41 +227,18 @@
       </div>
     </div>
 
-    <!-- Itens recentes para moderação -->
-    <div class="card">
-      <div class="card-header">
-        <h2>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:-2px;margin-right:6px"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg>
-          Itens aguardando análise
-        </h2>
-        <a href="admin-itens.html?filtro=pendente" class="card-link">Ver todos →</a>
-      </div>
-      <div class="tabela-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Item</th>
-              <th>Empreendimento</th>
-              <th>Enviado em</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody id="tabela-itens-pend">
-            <tr><td colspan="4" class="centralizado apagado" style="padding:32px">Carregando…</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
   </main>
 </div>
 
 <script type="module">
 import { supabase } from '../assets/js/supabase.js'
 import { usuarioLogado, ehAdministrador, ligarBotaoSair } from '../assets/js/sessao.js'
+import { escapar } from '../assets/js/util.js'
 
 const u = await usuarioLogado()
 if (!u || !(await ehAdministrador(u.id))) {
   window.location.href = 'entrar.html'
+  throw new Error('Acesso restrito à administração')
 }
 
 document.getElementById('topo-nome').textContent = u.nome || u.email
@@ -272,18 +249,18 @@ const [
   { count: totalEmps },
   { count: pendEmps },
   { count: totalItens },
-  { count: pendItens }
+  { count: suspItens }
 ] = await Promise.all([
   supabase.from('empreendimento').select('*', { count: 'exact', head: true }),
   supabase.from('empreendimento').select('*', { count: 'exact', head: true }).eq('id_situacao', 1),
   supabase.from('item').select('*', { count: 'exact', head: true }),
-  supabase.from('item').select('*', { count: 'exact', head: true }).eq('id_situacao', 1)
+  supabase.from('item').select('*', { count: 'exact', head: true }).eq('id_situacao', 4)
 ])
 
 document.getElementById('stat-emps').textContent = totalEmps ?? 0
 document.getElementById('stat-pend-emps').textContent = pendEmps ?? 0
 document.getElementById('stat-itens').textContent = totalItens ?? 0
-document.getElementById('stat-pend-itens').textContent = pendItens ?? 0
+document.getElementById('stat-susp-itens').textContent = suspItens ?? 0
 
 // Fila análise — empreendimentos pendentes
 const { data: filaEmps } = await supabase
@@ -301,7 +278,7 @@ if (filaEmps && filaEmps.length) {
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
       </div>
       <div class="fila-item-info">
-        <div class="fila-item-nome">${e.nome}</div>
+        <div class="fila-item-nome">${escapar(e.nome)}</div>
         <div class="fila-item-sub">${new Date(e.criado_em).toLocaleDateString('pt-BR')}</div>
       </div>
       <div class="fila-item-acoes">
@@ -312,30 +289,6 @@ if (filaEmps && filaEmps.length) {
   filaDiv.innerHTML = '<div class="vazio"><p>Nenhum empreendimento na fila.</p></div>'
 }
 
-// Itens pendentes
-const { data: itensPend } = await supabase
-  .from('item')
-  .select('id, nome, criado_em, empreendimento(nome)')
-  .eq('id_situacao', 1)
-  .order('criado_em', { ascending: true })
-  .limit(5)
-
-const tbody = document.getElementById('tabela-itens-pend')
-if (itensPend && itensPend.length) {
-  tbody.innerHTML = itensPend.map(it => `
-    <tr>
-      <td><strong>${it.nome}</strong></td>
-      <td>${it.empreendimento?.nome || '—'}</td>
-      <td>${new Date(it.criado_em).toLocaleDateString('pt-BR')}</td>
-      <td>
-        <div class="acoes-tabela">
-          <a href="admin-itens.html?id=${it.id}" class="botao suave pequeno">Analisar</a>
-        </div>
-      </td>
-    </tr>`).join('')
-} else {
-  tbody.innerHTML = '<tr><td colspan="4" class="centralizado apagado" style="padding:32px">Sem itens pendentes.</td></tr>'
-}
 </script>
 <nav class="mobile-nav" id="mobile-nav">
   <div class="mobile-nav-inner">

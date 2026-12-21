@@ -1,5 +1,12 @@
 ;(async function() {
 
+// Tudo que vem do banco foi digitado por um usuário: escapa antes de ir pro HTML.
+function escapar(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  })
+}
+
 let supabase
 try {
   const mod = await import('./supabase.js')
@@ -8,7 +15,7 @@ try {
   document.getElementById('emp-hero').innerHTML =
     '<div style="padding:60px 24px;max-width:1100px;margin:0 auto">'
     + '<div class="aviso erro">Erro ao conectar com o banco de dados. Verifique o arquivo supabase.js ('
-    + importErr.message + ')</div></div>'
+    + escapar(importErr.message) + ')</div></div>'
   document.getElementById('emp-infobar').style.display = 'none'
   return
 }
@@ -24,7 +31,7 @@ requestAnimationFrame(function() { if (barra) barra.classList.add('avancando') }
 
 const { data: emp } = await supabase
   .from('empreendimento')
-  .select('id, nome, descricao, foto_url, whatsapp1, whatsapp1_visivel, telefone1, telefone1_visivel, email, email_visivel, categoria_de_empreendimento(nome)')
+  .select('id, nome, descricao, foto_url, whatsapp1, whatsapp1_visivel, whatsapp2, whatsapp2_visivel, whatsapp3, whatsapp3_visivel, telefone1, telefone1_visivel, telefone2, telefone2_visivel, telefone3, telefone3_visivel, email, email_visivel, categoria_de_empreendimento(nome)')
   .eq('id', empId)
   .eq('id_situacao', 2)
   .maybeSingle()
@@ -44,8 +51,8 @@ document.getElementById('emp-categoria').textContent = (emp.categoria_de_empreen
 document.getElementById('emp-logo-ini').textContent = (emp.nome || '?')[0].toUpperCase()
 
 if (emp.foto_url) {
-  document.getElementById('emp-hero-bg').style.backgroundImage = 'url(' + emp.foto_url + ')'
-  document.getElementById('emp-logo').innerHTML = '<img src="' + emp.foto_url + '" alt="' + emp.nome + '">'
+  document.getElementById('emp-hero-bg').style.backgroundImage = 'url(' + JSON.stringify(emp.foto_url) + ')'
+  document.getElementById('emp-logo').innerHTML = '<img src="' + escapar(emp.foto_url) + '" alt="' + escapar(emp.nome) + '">'
 }
 
 document.getElementById('emp-hero-conteudo').classList.remove('apagado', 'pulsar')
@@ -58,33 +65,42 @@ var iconWpp   = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" 
 var iconTel   = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--verde)" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.44 2 2 0 0 1 3.59 2.26h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.09 6.09l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
 var iconEmail = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>'
 
-if (emp.whatsapp1_visivel && emp.whatsapp1) {
-  var tel = emp.whatsapp1.replace(/\D/g, '')
+function adicionarWpp(numero, label) {
+  if (!numero) return
+  var tel = numero.replace(/\D/g, '')
   var href = 'https://wa.me/55' + tel
   var a = document.createElement('a')
   a.className = 'emp-chip'
   a.href = href; a.target = '_blank'; a.rel = 'noopener'
-  a.innerHTML = iconWpp + '<span>WhatsApp</span>'
+  a.innerHTML = iconWpp + '<span>' + label + '</span>'
   chipsEl.appendChild(a)
-  sidebarLista.innerHTML += '<a href="' + href + '" target="_blank" rel="noopener" class="emp-contato-item"><div class="emp-contato-icon wpp">' + iconWpp + '</div><div class="emp-contato-info"><span class="emp-contato-label">WhatsApp</span><span class="emp-contato-valor">' + emp.whatsapp1 + '</span></div></a>'
+  sidebarLista.innerHTML += '<a href="' + href + '" target="_blank" rel="noopener" class="emp-contato-item"><div class="emp-contato-icon wpp">' + iconWpp + '</div><div class="emp-contato-info"><span class="emp-contato-label">' + label + '</span><span class="emp-contato-valor">' + escapar(numero) + '</span></div></a>'
   temContato = true
 }
-if (emp.telefone1_visivel && emp.telefone1) {
+function adicionarTel(numero, label) {
+  if (!numero) return
   var aTel = document.createElement('a')
   aTel.className = 'emp-chip'
-  aTel.href = 'tel:' + emp.telefone1
-  aTel.innerHTML = iconTel + '<span>' + emp.telefone1 + '</span>'
+  aTel.href = 'tel:' + numero.replace(/[^\d+]/g, '')
+  aTel.innerHTML = iconTel + '<span>' + escapar(numero) + '</span>'
   chipsEl.appendChild(aTel)
-  sidebarLista.innerHTML += '<a href="tel:' + emp.telefone1 + '" class="emp-contato-item"><div class="emp-contato-icon tel">' + iconTel + '</div><div class="emp-contato-info"><span class="emp-contato-label">Telefone</span><span class="emp-contato-valor">' + emp.telefone1 + '</span></div></a>'
+  sidebarLista.innerHTML += '<a href="tel:' + numero.replace(/[^\d+]/g, '') + '" class="emp-contato-item"><div class="emp-contato-icon tel">' + iconTel + '</div><div class="emp-contato-info"><span class="emp-contato-label">' + label + '</span><span class="emp-contato-valor">' + escapar(numero) + '</span></div></a>'
   temContato = true
 }
+
+if (emp.whatsapp1_visivel && emp.whatsapp1) adicionarWpp(emp.whatsapp1, 'WhatsApp')
+if (emp.whatsapp2_visivel && emp.whatsapp2) adicionarWpp(emp.whatsapp2, 'WhatsApp 2')
+if (emp.whatsapp3_visivel && emp.whatsapp3) adicionarWpp(emp.whatsapp3, 'WhatsApp 3')
+if (emp.telefone1_visivel && emp.telefone1) adicionarTel(emp.telefone1, 'Telefone')
+if (emp.telefone2_visivel && emp.telefone2) adicionarTel(emp.telefone2, 'Telefone 2')
+if (emp.telefone3_visivel && emp.telefone3) adicionarTel(emp.telefone3, 'Telefone 3')
 if (emp.email_visivel && emp.email) {
   var aEmail = document.createElement('a')
   aEmail.className = 'emp-chip'
-  aEmail.href = 'mailto:' + emp.email
-  aEmail.innerHTML = iconEmail + '<span>' + emp.email + '</span>'
+  aEmail.href = 'mailto:' + encodeURIComponent(emp.email).replace(/%40/g, '@')
+  aEmail.innerHTML = iconEmail + '<span>' + escapar(emp.email) + '</span>'
   chipsEl.appendChild(aEmail)
-  sidebarLista.innerHTML += '<a href="mailto:' + emp.email + '" class="emp-contato-item"><div class="emp-contato-icon email">' + iconEmail + '</div><div class="emp-contato-info"><span class="emp-contato-label">E-mail</span><span class="emp-contato-valor">' + emp.email + '</span></div></a>'
+  sidebarLista.innerHTML += '<a href="mailto:' + escapar(encodeURIComponent(emp.email).replace(/%40/g, '@')) + '" class="emp-contato-item"><div class="emp-contato-icon email">' + iconEmail + '</div><div class="emp-contato-info"><span class="emp-contato-label">E-mail</span><span class="emp-contato-valor">' + escapar(emp.email) + '</span></div></a>'
   temContato = true
 }
 
@@ -126,7 +142,7 @@ grade.innerHTML = itens.map(function(it) {
   var indisponivel = it.id_situacao === 3
 
   var fotoHtml = fotoUrl
-    ? '<img src="' + fotoUrl + '" alt="' + it.nome + '" loading="lazy">'
+    ? '<img src="' + escapar(fotoUrl) + '" alt="' + escapar(it.nome) + '" loading="lazy">'
     : '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'
 
   var preco = ''
@@ -134,7 +150,7 @@ grade.innerHTML = itens.map(function(it) {
     preco = '<div class="emp-item-preco consulta">Indisponível</div>'
   } else if (it.preco_atual_visivel && it.preco_atual) {
     var val = Number(it.preco_atual).toLocaleString('pt-BR', { minimumFractionDigits: 2 })
-    preco = '<div class="emp-item-preco">R$ ' + val + (it.unidade ? ' <small style="font-weight:400;color:var(--muted)">/ ' + it.unidade + '</small>' : '') + '</div>'
+    preco = '<div class="emp-item-preco">R$ ' + val + (it.unidade ? ' <small style="font-weight:400;color:var(--muted)">/ ' + escapar(it.unidade) + '</small>' : '') + '</div>'
   } else {
     preco = '<div class="emp-item-preco consulta">Sob consulta</div>'
   }
@@ -142,8 +158,8 @@ grade.innerHTML = itens.map(function(it) {
   return '<a class="emp-item-card" href="item.html?id=' + it.id + '">'
     + '<div class="emp-item-foto">' + fotoHtml + '</div>'
     + '<div class="emp-item-corpo">'
-    + '<div class="emp-item-tipo">' + tipos.join(' · ') + '</div>'
-    + '<h3 class="emp-item-nome">' + it.nome + '</h3>'
+    + '<div class="emp-item-tipo">' + escapar(tipos.join(' · ')) + '</div>'
+    + '<h3 class="emp-item-nome">' + escapar(it.nome) + '</h3>'
     + preco
     + '</div></a>'
 }).join('')
@@ -152,7 +168,7 @@ grade.innerHTML = itens.map(function(it) {
   console.error('empreendimento.html erro:', err)
   document.getElementById('emp-hero').innerHTML =
     '<div style="padding:60px 24px;max-width:1100px;margin:0 auto">'
-    + '<div class="aviso erro">Erro ao carregar empreendimento: ' + err.message + '</div></div>'
+    + '<div class="aviso erro">Erro ao carregar empreendimento: ' + escapar(err.message) + '</div></div>'
   document.getElementById('emp-infobar').style.display = 'none'
 }
 

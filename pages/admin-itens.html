@@ -99,9 +99,7 @@
         <div class="abas">
           <a href="#" data-sit="todos" aria-current="page">Todos <span class="badge-num" id="cnt-todos">—</span></a>
           <a href="#" data-sit="2">Disponíveis <span class="badge-num" id="cnt-disp">—</span></a>
-          <a href="#" data-sit="1">Pendentes <span class="badge-num" id="cnt-pend">—</span></a>
           <a href="#" data-sit="4">Suspensos <span class="badge-num" id="cnt-susp">—</span></a>
-          <a href="#" data-sit="5">Recusados <span class="badge-num" id="cnt-rec">—</span></a>
         </div>
       </div>
 
@@ -129,9 +127,13 @@
 <script type="module">
 import { supabase } from '../assets/js/supabase.js'
 import { usuarioLogado, ehAdministrador, ligarBotaoSair } from '../assets/js/sessao.js'
+import { escapar } from '../assets/js/util.js'
 
 const u = await usuarioLogado()
-if (!u || !(await ehAdministrador(u.id))) window.location.href = 'entrar.html'
+if (!u || !(await ehAdministrador(u.id))) {
+  window.location.href = 'entrar.html'
+  throw new Error('Acesso restrito à administração')
+}
 document.getElementById('topo-nome').textContent = u.nome || u.email
 ligarBotaoSair()
 
@@ -145,13 +147,11 @@ const { data: itens } = await supabase
 
 todosItens = itens || []
 
-const conts = { 2: 0, 1: 0, 4: 0, 5: 0 }
+const conts = { 2: 0, 4: 0 }
 todosItens.forEach(it => { if (conts[it.id_situacao] !== undefined) conts[it.id_situacao]++ })
 document.getElementById('cnt-todos').textContent = todosItens.length
 document.getElementById('cnt-disp').textContent = conts[2]
-document.getElementById('cnt-pend').textContent = conts[1]
 document.getElementById('cnt-susp').textContent = conts[4]
-document.getElementById('cnt-rec').textContent = conts[5]
 
 renderTabela()
 
@@ -169,24 +169,20 @@ function renderTabela() {
     return
   }
 
-  const sitMap = { 1: ['warn','Pendente'], 2: ['ok','Disponível'], 3: ['dead','Excluído'], 4: ['off','Suspenso'], 5: ['bad','Recusado'] }
+  const sitMap = { 1: ['warn','Pendente'], 2: ['ok','Disponível'], 4: ['off','Suspenso'], 5: ['bad','Recusado'], 6: ['dead','Excluído'] }
 
   tbody.innerHTML = filtrados.map(it => {
     const [cls, label] = sitMap[it.id_situacao] || ['off','—']
     return `<tr>
-      <td><strong>${it.nome}</strong></td>
-      <td style="font-size:.82rem">${it.empreendimento?.nome || '—'}</td>
-      <td><span style="font-size:.78rem;color:var(--muted)">${it.tipo_de_item?.nome || '—'}</span></td>
+      <td><strong>${escapar(it.nome)}</strong></td>
+      <td style="font-size:.82rem">${escapar(it.empreendimento?.nome || '—')}</td>
+      <td><span style="font-size:.78rem;color:var(--muted)">${escapar(it.tipo_de_item?.nome || '—')}</span></td>
       <td><span class="badge ${cls} dot">${label}</span></td>
       <td><span style="font-size:.82rem;color:var(--muted)">${new Date(it.criado_em).toLocaleDateString('pt-BR')}</span></td>
       <td>
         <div class="acoes-tabela">
-          ${it.id_situacao === 1 ? `
-            <button class="botao pequeno" onclick="aprovarItem(${it.id})">Aprovar</button>
-            <button class="botao perigo pequeno" onclick="recusarItem(${it.id})">Recusar</button>
-          ` : ''}
           ${it.id_situacao === 2 ? `<button class="botao ghost pequeno" onclick="suspenderItem(${it.id})">Suspender</button>` : ''}
-          ${it.id_situacao === 4 ? `<button class="botao suave pequeno" onclick="aprovarItem(${it.id})">Reativar</button>` : ''}
+          ${[1, 4, 5].includes(it.id_situacao) ? `<button class="botao suave pequeno" onclick="reativarItem(${it.id})">Reativar</button>` : ''}
           <a href="item.html?id=${it.id}" class="botao ghost pequeno">Ver</a>
         </div>
       </td>
@@ -213,12 +209,9 @@ async function mudarSituacaoItem(id, novaSit) {
   renderTabela()
 }
 
-window.aprovarItem = (id) => mudarSituacaoItem(id, 2)
-window.recusarItem = (id) => { if (confirm('Recusar este item?')) mudarSituacaoItem(id, 5) }
+window.reativarItem = (id) => mudarSituacaoItem(id, 2)
 window.suspenderItem = (id) => { if (confirm('Suspender este item?')) mudarSituacaoItem(id, 4) }
 
-const params = new URLSearchParams(window.location.search)
-if (params.get('filtro') === 'pendente') setTimeout(() => document.querySelector('[data-sit="1"]').click(), 100)
 </script>
 <nav class="mobile-nav" id="mobile-nav">
   <div class="mobile-nav-inner">

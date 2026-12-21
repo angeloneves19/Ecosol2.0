@@ -1,5 +1,6 @@
 import { meuEmpreendimento, ligarBotaoSair } from './sessao.js'
 import { supabase } from './supabase.js'
+import { escapar } from './util.js'
 
 const mnavSair = document.getElementById('mnav-sair-emp')
 if (mnavSair) {
@@ -79,7 +80,7 @@ async function init() {
   document.getElementById('sidebar-inicial').textContent = ini
 
   if (emp?.foto_url) {
-    const imgHtml = `<img src="${emp.foto_url}" alt="${emp.nome}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
+    const imgHtml = `<img src="${escapar(emp.foto_url)}" alt="${escapar(emp.nome)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
     const sbFoto = document.getElementById('sidebar-inicial')?.parentElement
     if (sbFoto) sbFoto.innerHTML = imgHtml
     const topoAv = document.getElementById('topo-inicial')?.parentElement
@@ -124,14 +125,14 @@ async function init() {
         const fotos = (it.foto_item || []).sort((a, b) => a.seq - b.seq)
         const fotoUrl = fotos[0]?.url_imagem
         const fotoHtml = fotoUrl
-          ? `<img src="${fotoUrl}" alt="${it.nome}" style="width:100%;height:100%;object-fit:cover;border-radius:6px">`
+          ? `<img src="${escapar(fotoUrl)}" alt="${escapar(it.nome)}" style="width:100%;height:100%;object-fit:cover;border-radius:6px">`
           : `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`
         return `<div class="item-card">
           <div class="item-card-foto${fotoUrl ? '' : ' item-card-foto-placeholder'}">
             ${fotoHtml}
           </div>
           <div class="item-card-body">
-            <div class="item-card-nome">${it.nome}</div>
+            <div class="item-card-nome">${escapar(it.nome)}</div>
             <span class="badge ${sit} dot">${sitNome}</span>
           </div>
         </div>`

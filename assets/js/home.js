@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js'
+import { escapar, urlSegura } from './util.js'
 
 ;(function interceptarRecuperacao() {
   const hash = new URLSearchParams(window.location.hash.slice(1))
@@ -56,7 +57,7 @@ import { supabase } from './supabase.js'
     const dotsDiv   = document.getElementById('hero-dots')
     if (carrossel) {
       carrossel.innerHTML = imagens.map((url, i) =>
-        `<div class="hero-slide${i === 0 ? ' ativo' : ''}" style="background-image:url('${url}')"></div>`
+        `<div class="hero-slide${i === 0 ? ' ativo' : ''}" style="background-image:url('${escapar(urlSegura(url))}')"></div>`
       ).join('')
 
       if (imagens.length >= 2) {
@@ -206,7 +207,7 @@ import { supabase } from './supabase.js'
           if (ok) { p.delete('empCategoria') } else { p.set('empCategoria', c.nome) }
           return 'index.html' + (p.toString() ? '?' + p : '')
         })()
-        return `<a class="filtro-dropdown-chip${ok ? ' ativa' : ''}" href="${href}">${c.nome}${ok ? ' ×' : ''}</a>`
+        return `<a class="filtro-dropdown-chip${ok ? ' ativa' : ''}" href="${escapar(href)}">${escapar(c.nome)}${ok ? ' ×' : ''}</a>`
       }).join('')
     } else {
       dCatsLista.innerHTML = '<span style="color:var(--muted);font-size:.82rem">Nenhuma categoria em destaque.</span>'
@@ -255,7 +256,7 @@ import { supabase } from './supabase.js'
         if (ok) { p.delete('bairro') } else { p.set('bairro', b) }
         return 'index.html' + (p.toString() ? '?' + p : '')
       })()
-      return `<a class="filtro-dropdown-chip${ok ? ' ativa' : ''}" href="${href}">${b}${ok ? ' ×' : ''}</a>`
+      return `<a class="filtro-dropdown-chip${ok ? ' ativa' : ''}" href="${escapar(href)}">${escapar(b)}${ok ? ' ×' : ''}</a>`
     }).join('')
 
     // Intercepta cliques nos chips de bairro — usa pushState

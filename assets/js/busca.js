@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js'
+import { escapar } from './util.js'
 
 const grade = document.getElementById('grade') || document.querySelector('.grade')
 const contador = document.querySelector('[role="status"]')
@@ -52,12 +53,6 @@ window.addEventListener('popstate', recarregar)
 const texturas = ['textura1', 'textura2', 'textura3', 'textura4', 'textura0']
 const cores    = ['#2E7D5B', '#8A3F7C', '#1F6F8B', '#B0771A', '#27337A']
 
-function escapar(texto) {
-  const d = document.createElement('div')
-  d.textContent = texto == null ? '' : texto
-  return d.innerHTML
-}
-
 function normalizar(texto) {
   return (texto || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ')
 }
@@ -98,7 +93,7 @@ function cartao(item, indice) {
   const texto = encodeURIComponent(`Olá! Vi "${item.nome}" na Trama Viamão.`)
   let contato = ''
   if (zapNum) contato += `<a class="botao zap pequeno" href="https://wa.me/55${zapNum}?text=${texto}" target="_blank" rel="noopener">WhatsApp</a>`
-  if (emp?.email_visivel) contato += `<a class="botao vazado pequeno" href="mailto:${emp.email}?subject=Interesse em: ${encodeURIComponent(item.nome)}">E-mail</a>`
+  if (emp?.email_visivel) contato += `<a class="botao vazado pequeno" href="mailto:${escapar(emp.email)}?subject=Interesse em: ${encodeURIComponent(item.nome)}">E-mail</a>`
   const imgHtml = fotoUrl
     ? `<img src="${escapar(fotoUrl)}" alt="${escapar(item.nome)}" style="width:100%;height:100%;object-fit:cover">`
     : `<div class="foto-vazia ${texturas[indice % 5]}" style="--c1:${cores[indice % 5]}" role="img" aria-label="Sem foto"></div>`
@@ -180,7 +175,7 @@ function filtrar(itens, f) {
       testes.push(doc.includes(f.empDoc))
     }
     if (temValor(f.empTelefone)) {
-      const tels = [emp?.telefone1, emp?.telefone2, emp?.telefone3].filter(Boolean).map(normalizar).join(' ')
+      const tels = [emp?.telefone1_visivel && emp?.telefone1, emp?.telefone2_visivel && emp?.telefone2, emp?.telefone3_visivel && emp?.telefone3].filter(Boolean).map(normalizar).join(' ')
       testes.push(tels.includes(f.empTelefone))
     }
     if (temValor(f.empEmail)) testes.push(Boolean(emp?.email_visivel && normalizar(emp?.email || '').includes(f.empEmail)))
@@ -238,8 +233,8 @@ async function carregar() {
       natureza_de_item!id_natureza(nome),
       empreendimento(
         id, nome, email, email_visivel, id_situacao,
-        telefone1, telefone1_visivel, telefone2, telefone3,
-        whatsapp1, whatsapp1_visivel,
+        telefone1, telefone1_visivel, telefone2, telefone2_visivel, telefone3, telefone3_visivel,
+        whatsapp1, whatsapp1_visivel, whatsapp2, whatsapp2_visivel, whatsapp3, whatsapp3_visivel,
         cpf, cpf_visivel, cnpj, cnpj_visivel,
         nome_fantasia, nome_fantasia_visivel,
         site, site_visivel, facebook, facebook_visivel, instagram, instagram_visivel,

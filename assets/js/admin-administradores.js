@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js'
 import { ehAdministrador } from './sessao.js'
+import { escapar } from './util.js'
 
 function aviso(elId, msg, tipo) {
   const el = document.getElementById(elId)
@@ -36,7 +37,7 @@ async function carregarEquipe() {
 
   const lista = document.getElementById('lista-equipe')
   if (error) {
-    lista.innerHTML = `<p class="aviso bad">Erro ao carregar equipe: ${error.message}</p>`
+    lista.innerHTML = `<p class="aviso bad">Erro ao carregar equipe: ${escapar(error.message)}</p>`
     return
   }
 
@@ -52,13 +53,13 @@ async function carregarEquipe() {
     item.className = 'equipe-item'
     item.dataset.idUsuario = u.id
     item.innerHTML = `
-      <div class="equipe-avatar" style="background:${cor}">${ini}</div>
+      <div class="equipe-avatar" style="background:${escapar(cor)}">${escapar(ini)}</div>
       <div class="equipe-info">
         <div class="equipe-nome">
-          ${u.nome || '—'}
+          ${escapar(u.nome || '—')}
           ${ehEu ? '<span class="badge-voce">Você</span>' : ''}
         </div>
-        <div class="equipe-sub">${u.email || ''}${adm.fone ? ' · ' + adm.fone : ''}</div>
+        <div class="equipe-sub">${escapar(u.email || '')}${adm.fone ? ' · ' + escapar(adm.fone) : ''}</div>
       </div>
       <span class="adm-status ${ativo ? 'ativo' : 'inativo'}">${ativo ? 'Ativo' : 'Inativo'}</span>
       ${ehEu ? '' : `
@@ -66,7 +67,7 @@ async function carregarEquipe() {
           <button class="botao ghost pequeno btn-toggle" data-id="${u.id}" data-sit="${adm.situacao}">
             ${ativo ? 'Inativar' : 'Reativar'}
           </button>
-          <button class="botao danger pequeno btn-remover" data-id="${u.id}" data-nome="${u.nome}">
+          <button class="botao danger pequeno btn-remover" data-id="${u.id}" data-nome="${escapar(u.nome)}">
             Remover
           </button>
         </div>
@@ -226,7 +227,7 @@ document.getElementById('form-add-admin')?.addEventListener('submit', async (e) 
 
   const { data: novoUsuario, error: errU } = await supabase
     .from('usuario')
-    .insert({ nome, email, auth_id: authData.user.id, id_tipo: 1, id_situacao: 2 })
+    .insert({ nome, email, auth_id: authData.user.id })
     .select('id')
     .maybeSingle()
 
@@ -294,7 +295,7 @@ document.getElementById('btn-sair')?.addEventListener('click', async (e) => {
 
   const sbFoto = document.getElementById('sidebar-foto')
   if (sbFoto) {
-    sbFoto.innerHTML = `<span style="font-size:1.1rem;font-weight:700;color:#fff">${iniciais(u.nome)}</span>`
+    sbFoto.innerHTML = `<span style="font-size:1.1rem;font-weight:700;color:#fff">${escapar(iniciais(u.nome))}</span>`
     sbFoto.style.background = corAvatar(u.nome)
   }
   const sbNome = document.querySelector('.sidebar-nome')

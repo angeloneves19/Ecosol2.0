@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js'
 import { meuEmpreendimento, ligarBotaoSair } from './sessao.js'
+import { escapar } from './util.js'
 
 const mnavSair = document.getElementById('mnav-sair-emp')
 if (mnavSair) {
@@ -38,7 +39,7 @@ function renderFotos() {
     const div = document.createElement('div')
     div.className = 'foto-mini'
     div.innerHTML = `
-      <img src="${f.url_imagem}" alt="Foto">
+      <img src="${escapar(f.url_imagem)}" alt="Foto">
       ${i === 0 ? '<span class="foto-mini-label">Capa</span>' : ''}
       <button type="button" class="foto-mini-remover" aria-label="Remover foto">✕</button>
     `
@@ -185,7 +186,7 @@ async function init() {
   ligarBotaoSair()
 
   if (empDados?.foto_url) {
-    const imgHtml = `<img src="${empDados.foto_url}" alt="${empDados.nome}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
+    const imgHtml = `<img src="${escapar(empDados.foto_url)}" alt="${escapar(empDados.nome)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
     const sbFoto = document.getElementById('sidebar-inicial')?.parentElement
     if (sbFoto) sbFoto.innerHTML = imgHtml
     const topoAv = document.getElementById('topo-inicial')?.parentElement
@@ -209,7 +210,7 @@ async function init() {
 
     const { data: item } = await supabase
       .from('item')
-      .select('id, nome, descricao, preco_atual, unidade, id_tipo, id_empreendimento')
+      .select('id, nome, descricao, preco_atual, preco_atual_visivel, estoque, estoque_visivel, unidade, id_tipo, id_empreendimento')
       .eq('id', itemId)
       .single()
 
@@ -223,6 +224,9 @@ async function init() {
     document.getElementById('item-descricao').value = item.descricao || ''
     document.getElementById('item-preco').value = item.preco_atual || ''
     document.getElementById('item-unidade').value = item.unidade || ''
+    document.getElementById('item-preco-vis').checked = item.preco_atual_visivel !== false
+    document.getElementById('item-estoque').value = item.estoque ?? ''
+    document.getElementById('item-estoque-vis').checked = !!item.estoque_visivel
 
     const { data: fotosDB } = await supabase
       .from('foto_item').select('id, url_imagem, seq').eq('id_item', itemId).order('seq')
@@ -286,7 +290,9 @@ async function init() {
       nome:                nomeVal,
       descricao:           document.getElementById('item-descricao').value.trim() || null,
       preco_atual:         precoVal,
-      preco_atual_visivel: precoVal > 0,
+      preco_atual_visivel: precoVal > 0 && document.getElementById('item-preco-vis').checked,
+      estoque:             Math.max(0, parseInt(document.getElementById('item-estoque').value, 10) || 0),
+      estoque_visivel:     document.getElementById('item-estoque-vis').checked,
       unidade:             document.getElementById('item-unidade').value.trim() || null,
       id_tipo:             tiposIds[0],
       id_natureza:         naturezaSelecionada,
@@ -297,7 +303,7 @@ async function init() {
     let idItemSalvo = itemId ? parseInt(itemId) : null
 
     if (itemId) {
-      const { error } = await supabase.from('item').update(payload).eq('id', itemId)
+      const { error } = await supabase.from('item').update(payload).eq('id', itemId).eq('id_empreendimento', empId)
       err = error
     } else {
       payload.id_situacao = 2

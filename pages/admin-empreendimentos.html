@@ -145,9 +145,13 @@
 <script type="module">
 import { supabase } from '../assets/js/supabase.js'
 import { usuarioLogado, ehAdministrador, ligarBotaoSair } from '../assets/js/sessao.js'
+import { escapar } from '../assets/js/util.js'
 
 const u = await usuarioLogado()
-if (!u || !(await ehAdministrador(u.id))) window.location.href = 'entrar.html'
+if (!u || !(await ehAdministrador(u.id))) {
+  window.location.href = 'entrar.html'
+  throw new Error('Acesso restrito à administração')
+}
 document.getElementById('topo-nome').textContent = u.nome || u.email
 ligarBotaoSair()
 
@@ -186,12 +190,12 @@ function renderTabela() {
     return
   }
 
-  const sitMap = { 1: ['warn','Pendente'], 2: ['ok','Ativo'], 3: ['dead','Excluído'], 4: ['off','Suspenso'], 5: ['bad','Recusado'] }
+  const sitMap = { 1: ['warn','Pendente'], 2: ['ok','Ativo'], 6: ['dead','Excluído'], 4: ['off','Suspenso'], 5: ['bad','Recusado'] }
 
   tbody.innerHTML = filtrados.map(e => {
     const [cls, label] = sitMap[e.id_situacao] || ['off','—']
     return `<tr>
-      <td><strong>${e.nome}</strong></td>
+      <td><strong>${escapar(e.nome)}</strong></td>
       <td><span class="badge ${cls} dot">${label}</span></td>
       <td><span class="apagado" style="font-size:.82rem">—</span></td>
       <td><span style="font-size:.82rem;color:var(--muted)">${new Date(e.criado_em).toLocaleDateString('pt-BR')}</span></td>

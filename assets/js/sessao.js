@@ -32,6 +32,7 @@ export async function ehAdministrador(idUsuario) {
     .from('administrador')
     .select('id_usuario')
     .eq('id_usuario', idUsuario)
+    .eq('situacao', 'ativo')
     .maybeSingle()
 
   return Boolean(data)

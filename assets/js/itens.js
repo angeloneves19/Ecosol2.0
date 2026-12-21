@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js'
 import { meuEmpreendimento, ligarBotaoSair } from './sessao.js'
+import { escapar } from './util.js'
 
 const mnavSair = document.getElementById('mnav-sair-emp')
 if (mnavSair) {
@@ -36,13 +37,13 @@ function renderTabela(itens) {
       <td>
         <div style="width:36px;height:36px;background:var(--surface2);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted)">
           ${fotoUrl
-            ? `<img src="${fotoUrl}" alt="${it.nome}" style="width:100%;height:100%;object-fit:cover">`
+            ? `<img src="${escapar(fotoUrl)}" alt="${escapar(it.nome)}" style="width:100%;height:100%;object-fit:cover">`
             : `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`
           }
         </div>
       </td>
-      <td><strong>${it.nome}</strong></td>
-      <td><span style="font-size:.82rem;color:var(--muted)">${it.tipo_de_item?.nome || '—'}</span></td>
+      <td><strong>${escapar(it.nome)}</strong></td>
+      <td><span style="font-size:.82rem;color:var(--muted)">${escapar(it.tipo_de_item?.nome || '—')}</span></td>
       <td><span class="badge ${cls} dot">${label}</span></td>
       <td><span style="font-size:.82rem;color:var(--muted)">${new Date(it.criado_em).toLocaleDateString('pt-BR')}</span></td>
       <td>

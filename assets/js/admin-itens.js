@@ -22,13 +22,13 @@ const situacaoMap = {
 const unidadeMap = { na: 'N/A', un: 'un', kg: 'kg', litro: 'litro', m: 'm' }
 
 function acoesPara(situacao, id) {
-  const btn = (texto, classe, nova, pedeMotivo) =>
-    `<button class="botao ${classe} pequeno" data-id="${id}" data-nova="${nova}" data-motivo="${pedeMotivo ? 1 : 0}">${texto}</button>`
+  const btn = (texto, classe, nova) =>
+    `<button class="botao ${classe} pequeno" data-id="${id}" data-nova="${nova}" data-motivo="0">${texto}</button>`
 
-  if (situacao === 1) return btn('Aprovar', 'positivo', 2) + btn('Recusar', 'perigo', 5, true)
-  if (situacao === 2) return btn('Tornar indisponível', 'vazado', 3) + btn('Recusar', 'perigo', 5, true)
-  if (situacao === 3) return btn('Tornar disponível', 'positivo', 2) + btn('Recusar', 'perigo', 5, true)
-  if (situacao === 5) return btn('Reativar', 'positivo', 2)
+  if (situacao === 1) return btn('Tornar disponível', 'positivo', 2) + btn('Descontinuar', 'vazado', 4)
+  if (situacao === 2) return btn('Tornar indisponível', 'vazado', 3) + btn('Descontinuar', 'vazado', 4)
+  if (situacao === 3) return btn('Tornar disponível', 'positivo', 2) + btn('Descontinuar', 'vazado', 4)
+  if (situacao === 4) return btn('Reativar', 'positivo', 2)
   return '<span class="apagado">Sem ações</span>'
 }
 
@@ -83,22 +83,11 @@ function ligarAcoes() {
   for (const botao of lista.querySelectorAll('[data-nova]')) {
     botao.addEventListener('click', async () => {
       const nova = Number(botao.dataset.nova)
-      const pedeMotivo = botao.dataset.motivo === '1'
-      let motivo = null
-
-      if (pedeMotivo) {
-        motivo = prompt('Motivo (aparece para o empreendimento):')
-        if (motivo === null) return
-        if (!motivo.trim()) { alert('O motivo é obrigatório.'); return }
-      }
-
       botao.disabled = true
-      const alteracao = { id_situacao: nova }
-      if (pedeMotivo) alteracao.motivo_situacao = motivo.trim()
 
       const { error } = await supabase
         .from('item')
-        .update(alteracao)
+        .update({ id_situacao: nova })
         .eq('id', Number(botao.dataset.id))
 
       if (error) { alert('Não consegui alterar: ' + error.message); botao.disabled = false; return }
@@ -116,11 +105,9 @@ async function contar() {
 
   abas.innerHTML = [
     [0, 'Todos', total],
-    [1, 'Pendentes', por(1)],
     [2, 'Disponíveis', por(2)],
     [3, 'Indisponíveis', por(3)],
-    [4, 'Descontinuados', por(4)],
-    [5, 'Recusados', por(5)]
+    [4, 'Descontinuados', por(4)]
   ].map(([valor, nome, qtd]) =>
     `<a href="#" data-filtro="${valor}"${valor === filtro ? ' aria-current="page"' : ''}>${nome} (${qtd})</a>`
   ).join('')

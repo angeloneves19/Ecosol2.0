@@ -24,7 +24,7 @@ requestAnimationFrame(function() { if (barra) barra.classList.add('avancando') }
 const { data: item } = await supabase
   .from('item')
   .select(
-    'id, nome, descricao, preco_atual, preco_atual_visivel, unidade, id_situacao,'
+    'id, nome, descricao, preco_atual, preco_atual_visivel, estoque, estoque_visivel, unidade, id_situacao,'
     + 'item_tipo_de_item(tipo_de_item(nome)),'
     + 'empreendimento(id, nome, foto_url, whatsapp1, whatsapp1_visivel, telefone1, telefone1_visivel)'
   )
@@ -102,7 +102,7 @@ if (tipos.length) {
     '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">'
     + '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>'
     + '<line x1="7" y1="7" x2="7.01" y2="7"/></svg> '
-    + tipos.join(' · ')
+    + tipos.map(function(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML }).join(' · ')
 } else {
   badgeEl.style.display = 'none'
 }
@@ -119,6 +119,10 @@ if (item.preco_atual_visivel && item.preco_atual) {
 } else {
   precoNum.textContent = 'Preço sob consulta'
   precoNum.style.cssText = 'font-size:1.1rem;font-weight:500;color:var(--muted)'
+}
+// Estoque só aparece se o empreendimento marcou "mostrar estoque"
+if (item.estoque_visivel && item.estoque !== null && item.estoque !== undefined && item.estoque > 0) {
+  precoUnd.textContent = (precoUnd.textContent ? precoUnd.textContent + ' · ' : '') + item.estoque + ' em estoque'
 }
 
 // ── Dados do empreendimento ──────────────────────────────────────────────────

@@ -712,6 +712,32 @@ h3 { font-size: 1.1rem; }
 .campo small { font-size: .75rem; color: var(--muted); }
 .campo-dica { font-size: .75rem; color: var(--muted); font-weight: 400; margin-left: 4px; }
 
+/* ── Checkbox de visibilidade de contato ─────────────────────────────── */
+.campo-check {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: .72rem;
+  color: var(--muted);
+  white-space: nowrap;
+  user-select: none;
+  transition: border-color .15s, background .15s;
+  align-self: end;
+  min-height: 44px;
+  justify-content: center;
+}
+.campo-check:has(input:checked) {
+  border-color: var(--verde);
+  background: color-mix(in srgb, var(--verde) 8%, transparent);
+  color: var(--verde);
+}
+.campo-check input[type=checkbox] { accent-color: var(--verde); width: 16px; height: 16px; }
+
 /* ── Natureza toggle (Produto / Serviço) ─────────────────────────────── */
 .natureza-toggle {
   display: flex;

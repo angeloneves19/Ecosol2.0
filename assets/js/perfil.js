@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js'
 import { meuEmpreendimento, ligarBotaoSair } from './sessao.js'
+import { escapar } from './util.js'
 
 const mnavSair = document.getElementById('mnav-sair-emp')
 if (mnavSair) {
@@ -55,7 +56,7 @@ async function init() {
   ligarBotaoSair()
 
   if (emp?.foto_url) {
-    const imgHtml = `<img src="${emp.foto_url}" alt="${emp.nome}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
+    const imgHtml = `<img src="${escapar(emp.foto_url)}" alt="${escapar(emp.nome)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
     const sbFoto = document.getElementById('sidebar-inicial')?.parentElement
     if (sbFoto) sbFoto.innerHTML = imgHtml
     const topoAv = document.getElementById('topo-inicial')?.parentElement
@@ -75,12 +76,26 @@ async function init() {
   if (emp) {
     document.getElementById('emp-nome').value = emp.nome || ''
     document.getElementById('emp-descricao').value = emp.descricao || ''
-    document.getElementById('emp-telefone').value = emp.telefone1 || ''
     if (emp.id_categoria) sel.value = emp.id_categoria
     if (emp.foto_url) {
       document.getElementById('emp-foto-preview').innerHTML =
-        `<img src="${emp.foto_url}" alt="Foto do empreendimento" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
+        `<img src="${escapar(emp.foto_url)}" alt="Foto do empreendimento" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
     }
+    // Contatos
+    document.getElementById('emp-whatsapp1').value     = emp.whatsapp1  || ''
+    document.getElementById('emp-whatsapp1-vis').checked = !!emp.whatsapp1_visivel
+    document.getElementById('emp-whatsapp2').value     = emp.whatsapp2  || ''
+    document.getElementById('emp-whatsapp2-vis').checked = !!emp.whatsapp2_visivel
+    document.getElementById('emp-whatsapp3').value     = emp.whatsapp3  || ''
+    document.getElementById('emp-whatsapp3-vis').checked = !!emp.whatsapp3_visivel
+    document.getElementById('emp-telefone').value      = emp.telefone1  || ''
+    document.getElementById('emp-telefone1-vis').checked = !!emp.telefone1_visivel
+    document.getElementById('emp-telefone2').value     = emp.telefone2  || ''
+    document.getElementById('emp-telefone2-vis').checked = !!emp.telefone2_visivel
+    document.getElementById('emp-telefone3').value     = emp.telefone3  || ''
+    document.getElementById('emp-telefone3-vis').checked = !!emp.telefone3_visivel
+    document.getElementById('emp-razao-social').value  = emp.razao_social || ''
+    document.getElementById('emp-razao-social-vis').checked = !!emp.razao_social_visivel
   }
 
   if (empId) {
@@ -115,7 +130,7 @@ async function init() {
     const { data: { publicUrl } } = supabase.storage.from('fotos').getPublicUrl(path)
     await supabase.from('empreendimento').update({ foto_url: publicUrl }).eq('id', empId)
     document.getElementById('emp-foto-preview').innerHTML =
-      `<img src="${publicUrl}" alt="Foto" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
+      `<img src="${escapar(publicUrl)}" alt="Foto" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
   })
 
   document.getElementById('btn-salvar').addEventListener('click', async () => {
@@ -128,10 +143,23 @@ async function init() {
 
     if (empId) {
       const { error: ee } = await supabase.from('empreendimento').update({
-        nome:         document.getElementById('emp-nome').value.trim(),
-        descricao:    document.getElementById('emp-descricao').value.trim() || null,
-        telefone1:    document.getElementById('emp-telefone').value.trim() || emp?.telefone1 || '',
-        id_categoria: document.getElementById('emp-categoria').value || null
+        nome:                 document.getElementById('emp-nome').value.trim(),
+        descricao:            document.getElementById('emp-descricao').value.trim() || null,
+        id_categoria:         document.getElementById('emp-categoria').value || null,
+        whatsapp1:            document.getElementById('emp-whatsapp1').value.trim(),
+        whatsapp1_visivel:    document.getElementById('emp-whatsapp1-vis').checked,
+        whatsapp2:            document.getElementById('emp-whatsapp2').value.trim(),
+        whatsapp2_visivel:    document.getElementById('emp-whatsapp2-vis').checked,
+        whatsapp3:            document.getElementById('emp-whatsapp3').value.trim(),
+        whatsapp3_visivel:    document.getElementById('emp-whatsapp3-vis').checked,
+        telefone1:            document.getElementById('emp-telefone').value.trim(),
+        telefone1_visivel:    document.getElementById('emp-telefone1-vis').checked,
+        telefone2:            document.getElementById('emp-telefone2').value.trim(),
+        telefone2_visivel:    document.getElementById('emp-telefone2-vis').checked,
+        telefone3:            document.getElementById('emp-telefone3').value.trim(),
+        telefone3_visivel:    document.getElementById('emp-telefone3-vis').checked,
+        razao_social:         document.getElementById('emp-razao-social').value.trim(),
+        razao_social_visivel: document.getElementById('emp-razao-social-vis').checked
       }).eq('id', empId)
 
       if (ee) {
