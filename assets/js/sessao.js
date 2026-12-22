@@ -104,26 +104,6 @@ export async function meuEmpreendimento() {
   return { usuario, empreendimento }
 }
 
-export async function exigirEmpreendimento() {
-  const dados = await meuEmpreendimento()
-
-  if (!dados || !dados.empreendimento) {
-    window.location.href = 'cadastrar.html'
-    return null
-  }
-
-  return dados
-}
-
-export async function protegerPagina() {
-  const sessao = await sessaoAtual()
-  if (!sessao) {
-    window.location.href = 'entrar.html'
-    return false
-  }
-  return true
-}
-
 export async function sair() {
   await supabase.auth.signOut()
   window.location.href = '../index.html'

@@ -133,24 +133,6 @@ export function ligarMascara(input, fn) {
   if (input.value) input.value = fn(input.value)
 }
 
-// Aceita o que o Google Maps entrega ao clicar com o botão direito:
-//   "-30.0808, -51.0219"   (também "-30,0808 -51,0219")
-// Devolve { lat, lng }, null (campo vazio) ou 'invalido'.
-export function lerCoordenadas(texto) {
-  const t = String(texto ?? '').trim()
-  if (!t) return null
-  const nums = t.match(/-?\d+(?:[.,]\d+)?/g)
-  if (!nums || nums.length !== 2) return 'invalido'
-  const [lat, lng] = nums.map(n => Number(n.replace(',', '.')))
-  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return 'invalido'
-  return { lat, lng }
-}
-
-export function formatarCoordenadas(lat, lng) {
-  if (lat === null || lat === undefined || lng === null || lng === undefined || lat === '' || lng === '') return ''
-  return `${Number(lat)}, ${Number(lng)}`
-}
-
 // "www.site.com" → "https://www.site.com"  (vazio continua vazio)
 export function normalizarSite(v) {
   const t = String(v ?? '').trim()
