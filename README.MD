@@ -97,10 +97,10 @@ trama-viamao/
 ├── assets/
 │   ├── css/style.css      tokens, componentes e layout
 │   └── js/                um módulo por tela, mais util.js, sessao.js e supabase.js
-├── pages/                 as demais telas
-└── sql/                   banco de dados: tabelas, segurança, funções, dados iniciais e storage
-    └── 00_LEIA_ME.md      guia passo a passo de instalação do banco
+└── pages/                 as demais telas
 ```
+
+O banco de dados (arquivos SQL e o guia de instalação) **não fica neste repositório**. Ele é entregue à parte, no pacote `banco-do-zero-professor`, junto com o guia explicado.
 
 O `index.html` fica na raiz porque é o arquivo que o servidor procura quando alguém acessa o endereço sem caminho. **Todos os caminhos são relativos**, então o projeto roda de qualquer pasta ou endereço.
 
@@ -108,7 +108,7 @@ O `index.html` fica na raiz porque é o arquivo que o servidor procura quando al
 
 O site é estático (HTML, CSS e JavaScript puro, sem build), mas **usa o Supabase como banco, login e armazenamento de fotos**. Por isso precisa de quatro passos, nesta ordem:
 
-1. **Criar o banco no Supabase.** O guia completo, com cada tabela, a segurança, o storage e o primeiro administrador, está em [`sql/00_LEIA_ME.md`](sql/00_LEIA_ME.md). Resumo: rodar no SQL Editor `01_tabelas.sql`, `02_rls.sql`, `03_funcoes.sql`, `04_seed.sql` e `06_storage.sql`
+1. **Criar o banco no Supabase.** Os arquivos SQL e o guia passo a passo vêm no pacote do banco, entregue à parte (fora deste repositório). Resumo da ordem, no SQL Editor: `01_tabelas.sql`, `02_rls.sql`, `03_funcoes.sql`, `04_seed.sql`, `06_storage.sql`, `09_auditoria.sql` e `10_validacao_servidor.sql`
 2. **Ligar o site ao banco.** Copiar `assets/js/supabase.exemplo.js` para `assets/js/supabase.js` e colocar a **Project URL** e a chave **pública** (anon ou publishable) do projeto. Nunca usar a chave `service_role`
 3. **Criar o primeiro administrador** (passo 6 do guia)
 4. **Servir a pasta por HTTP.** Não funciona com duplo clique no `index.html`, porque o navegador bloqueia módulos JavaScript em `file://`
@@ -198,7 +198,7 @@ Verificado por script antes de cada entrega: fechamento de tags, âncoras aninha
 | Item | Situação |
 | --- | --- |
 | 🏢 **Filial** | Adiada. A lista de endereços já abre caminho para ela |
-| 📧 **E-mail de recuperação e de confirmação** | O envio padrão do Supabase só entrega para membros da equipe do projeto. Para o público receber, configure SMTP próprio (veja o Passo 2 de `sql/00_LEIA_ME.md`) |
+| 📧 **E-mail de recuperação e de confirmação** | O envio padrão do Supabase só entrega para membros da equipe do projeto. Para o público receber, configure SMTP próprio (veja o Passo 2 do guia do banco) |
 | 🖼️ **Galeria de fotos do empreendimento** | A tabela `foto_empreendimento` existe, mas a tela de perfil envia só uma foto principal por empreendimento |
 
 ## 👨‍💻 Time

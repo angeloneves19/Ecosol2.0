@@ -42,9 +42,9 @@ Enquanto estiverem vazios, as páginas legais mostram um aviso amarelo e os bot�
 4. **ViaCEP:** ao digitar o CEP, ele é enviado ao ViaCEP. Está declarado na Política. Pode remover a função se quiserem zero terceiros.
 5. **Fotos enviadas por empreendedores:** o aceite dos Termos declara que eles têm o direito de usar a imagem, mas a plataforma é responsável por **remover rápido** quando avisada (Marco Civil, arts. 19 e 21). Tenham o e-mail de denúncias funcionando e um responsável que o leia.
 6. **Cadastros recusados e dados antigos:** defina por quanto tempo guardar e apague depois (rotina manual, p. ex. a cada 6 meses).
-7. **Dados de demonstração:** `sql/seed_demo.sql` cria empreendimentos e fotos de exemplo. **Não rode em produção** e não apresente como se fossem reais.
+7. **Dados de demonstração:** O arquivo `seed_demo.sql`, do pacote do banco, cria empreendimentos e fotos de exemplo. **Não rode em produção** e não apresente como se fossem reais.
 8. **WhatsApp:** o botão usa o ícone/verde da marca. Uso como link de contato é comum, mas se virem como risco, troquem por texto.
-9. **E-mail do Supabase:** o envio padrão só entrega a membros da equipe e tem limite baixo. Configure SMTP próprio (Passo 2 do `sql/00_LEIA_ME.md`), senão a confirmação de e-mail e a recuperação de senha não chegam aos usuários.
+9. **E-mail do Supabase:** o envio padrão só entrega a membros da equipe e tem limite baixo. Configure SMTP próprio (Passo 2 do guia do banco), senão a confirmação de e-mail e a recuperação de senha não chegam aos usuários.
 10. **Incidente de segurança:** tenham um responsável e o prazo de comunicação à ANPD e aos titulares (art. 48). Nunca coloquem a chave `service_role` no site e mantenham `assets/js/supabase.js` fora do Git.
 11. **Menores:** o cadastro é para maiores de 18 anos (Termos, seção 2). Não há verificação de idade.
 12. **Texto "A equipe do IFRS Campus Viamão revisa o cadastro":** confirmem que é verdade e quem revisa.

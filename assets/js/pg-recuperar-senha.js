@@ -22,7 +22,7 @@ btnEnviar.addEventListener('click', async () => {
 
   // O link do e-mail leva direto para a página de nova senha deste mesmo site.
   // IMPORTANTE: esta URL precisa estar em Authentication > URL Configuration >
-  // Redirect URLs no painel do Supabase (veja sql/00_LEIA_ME.md). Se não estiver,
+  // Redirect URLs no painel do Supabase (veja o guia do banco). Se não estiver,
   // o Supabase cai na Site URL e o index.html repassa o link para cá.
   const redirectTo = new URL('redefinir-senha.html', location.href).href
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo })

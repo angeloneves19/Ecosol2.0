@@ -9,6 +9,8 @@ O site é estático. O que muda de uma hospedagem para outra é só onde se cola
 | Variáveis de ambiente | `SUPABASE_URL` e `SUPABASE_ANON_KEY` |
 
 `SUPABASE_URL` é o endereço do projeto (`https://SEU-PROJETO.supabase.co`).
+
+**Supabase instalado em servidor próprio (por exemplo, no IFRS).** Defina também `SUPABASE_PROPRIO=1` e use em `SUPABASE_URL` o endereço do servidor, só o endereço, como `https://banco.exemplo.edu.br`. O build então ajusta a política de segurança (CSP) das páginas para permitir falar com esse servidor. Sem `SUPABASE_PROPRIO=1`, o build só aceita endereços `*.supabase.co`, de propósito, para evitar apontar o site para o lugar errado por engano. Use HTTPS em produção.
 `SUPABASE_ANON_KEY` é a chave **publicável** ou **anon**. Nunca use a `service_role` nem a `secret`: o build recusa.
 
 O build copia só o necessário para a pasta `dist` e cria o `assets/js/supabase.js` com esses dados. Esse arquivo não vai para o GitHub.
@@ -32,5 +34,5 @@ O build copia só o necessário para a pasta `dist` e cria o `assets/js/supabase
 ## Antes de publicar
 
 - Rodar `npm run verificar` (tem que dar "Tudo certo").
-- Rodar os SQLs do Supabase (`sql/00_LEIA_ME.md`).
-- Limpar os dados de teste (`sql/RESETAR_DADOS.sql`).
+- Rodar os SQLs do Supabase, na ordem do guia do banco (pacote entregue à parte).
+- Limpar os dados de teste, se tiverem sido carregados (o pacote do banco explica como).

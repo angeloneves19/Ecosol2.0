@@ -21,3 +21,25 @@
     }
   })
 })()
+
+// Imagem que não carrega (link quebrado, serviço fora do ar, sem internet):
+// troca a figura quebrada por um bloco neutro, em vez de mostrar o texto alternativo.
+function trocarPorBloco(img) {
+  if (img.dataset.falhou) return
+  img.dataset.falhou = '1'
+  const bloco = document.createElement('div')
+  bloco.className = 'foto-vazia'
+  bloco.setAttribute('role', 'img')
+  bloco.setAttribute('aria-label', 'Imagem indisponível')
+  img.replaceWith(bloco)
+}
+// O evento "error" não sobe pela página, por isso o ouvinte usa a fase de captura.
+document.addEventListener('error', (e) => {
+  if (e.target instanceof HTMLImageElement) trocarPorBloco(e.target)
+}, true)
+// Imagens que já tinham falhado antes deste script carregar.
+window.addEventListener('load', () => {
+  document.querySelectorAll('img').forEach((img) => {
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) trocarPorBloco(img)
+  })
+})

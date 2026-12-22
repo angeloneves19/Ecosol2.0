@@ -93,7 +93,7 @@ async function mudarSituacaoItem(id, novaSit, motivo = '') {
   document.getElementById('cnt-disp').textContent = c[2]
   document.getElementById('cnt-susp').textContent = c[4]
   renderTabela()
-  if (semColuna) await avisar({ titulo: 'Item alterado, mas sem motivo', texto: 'O banco ainda não tem a coluna do motivo. Rode o arquivo ATUALIZAR_SUPABASE_EXISTENTE.sql no Supabase para o dono do item conseguir ler o motivo.' })
+  if (semColuna) await avisar({ titulo: 'Item alterado, mas sem motivo', texto: 'O banco ainda não tem a coluna do motivo. O banco precisa ser atualizado com a versão atual dos arquivos SQL (01_tabelas.sql) para o dono do item conseguir ler o motivo.' })
 }
 
 const reativarItem = (id) => mudarSituacaoItem(id, 2)
