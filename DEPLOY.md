@@ -19,7 +19,7 @@ O build copia só o necessário para a pasta `dist` e cria o `assets/js/supabase
 |---|---|
 | Netlify | O `netlify.toml` já traz comando e pasta. Falta só criar as variáveis. Cabeçalhos de segurança: `_headers`. |
 | Cloudflare Pages | Build command `npm run build`, output `dist`. Cabeçalhos: `_headers`. |
-| Vercel | Build command `npm run build`, output `dist`. Cabeçalhos: `vercel.json`. |
+| Vercel | Build command `npm run build`, output `dist`. Os cabeçalhos do `_headers` precisam ser recriados num `vercel.json` (o formato é outro). |
 | Servidor próprio | Rode `SUPABASE_URL=... SUPABASE_ANON_KEY=... npm run build` e envie a pasta `dist`. Configure os cabeçalhos do `_headers` no servidor. |
 | GitHub Pages | Não gera o `supabase.js` sozinho e não aceita cabeçalhos. Use um workflow do GitHub Actions que rode o build com as chaves em Secrets e publique `dist`. Não recomendado. |
 

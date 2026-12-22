@@ -4023,3 +4023,21 @@ p a:not(.botao), small a, li a:not(.botao), .auth-link a, .ajuda a, label a { te
 .motivo-item strong { color: var(--ink); }
 .dlg-botoes .botao.perigo-solido { background: #B03030; color: #fff; }
 .dlg-botoes .botao.perigo-solido:hover { background: #8B2020; }
+
+/* ===== Ajustes de responsividade em telas muito estreitas ===== */
+.legal { min-width: 0; width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+.legal-tabela { max-width: 100%; }
+.adicionar-rapido input { min-width: 0; }
+.adicionar-rapido .botao { flex-shrink: 0; }
+@media (max-width: 360px) {
+  .topo-app { padding: 0 12px; gap: 8px; }
+  .topo-app-acoes { gap: 4px; }
+}
+@media (max-width: 340px) {
+  .topo-usuario { padding: 4px; gap: 6px; }
+  .topo-app .logo-texto, .topo-app-logo span { font-size: .85rem; }
+}
+@media (max-width: 320px) {
+  .topo-usuario > svg { display: none; }
+  #btn-baixar-dados, #btn-excluir-conta { white-space: normal; max-width: 100%; }
+}
