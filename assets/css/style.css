@@ -926,7 +926,7 @@ tbody tr:hover { background: var(--surface2); }
   position: absolute;
   inset: 0;
   z-index: 1;
-  /* escurece o hero inteiro — mais forte na esquerda pro texto, suave na direita pra foto aparecer */
+  /* escurece o hero inteiro, mais forte na esquerda pro texto, suave na direita pra foto aparecer */
   background: linear-gradient(
     to right,
     rgba(0,0,0,.78) 0%,
@@ -1025,7 +1025,7 @@ tbody tr:hover { background: var(--surface2); }
 }
 .hero-tag:hover { background: rgba(255,255,255,.25); }
 
-/* Slide do carrossel — foto cobre o hero inteiro como fundo */
+/* Slide do carrossel, foto cobre o hero inteiro como fundo */
 .hero-slide {
   position: absolute; inset: 0;
   background-size: cover;
@@ -3490,7 +3490,7 @@ tbody tr:hover { background: var(--surface2); }
 .emp-vazio svg { opacity: .3; }
 
 /* ════════════════════════════════════════════
-   Gate de aprovação — banner e ações bloqueadas
+   Gate de aprovação: banner e ações bloqueadas
    ════════════════════════════════════════════ */
 
 /* Banner "Cadastro em análise" */
@@ -3556,7 +3556,7 @@ tbody tr:hover { background: var(--surface2); }
 .emp-vazio p { margin: 0; font-size: .9rem; }
 
 /* ════════════════════════════════════════════
-   Categorias em destaque — homepage chips
+   Categorias em destaque: chips da homepage
    ════════════════════════════════════════════ */
 .cats-destaque {
   max-width: 1300px;
@@ -3609,7 +3609,7 @@ tbody tr:hover { background: var(--surface2); }
 }
 
 /* ════════════════════════════════════════════
-   Admin-home — botão e form "+ Nova categoria"
+   Admin-home: botão e form "+ Nova categoria"
    ════════════════════════════════════════════ */
 .cats-nova-wrap {
   margin-top: 14px;
@@ -3911,3 +3911,115 @@ p a:not(.botao), small a, li a:not(.botao), .auth-link a, .ajuda a, label a { te
 }
 .senha-olho:hover { color: var(--ink); }
 .senha-olho:focus-visible { outline: 2px solid var(--verde); outline-offset: -2px; }
+
+
+/* Telas de recuperar e redefinir senha (mesmo visual de "Entrar") */
+.auth-estado { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 8px 0; }
+.auth-estado h3 { margin: 4px 0 0; font-size: 1.25rem; }
+.auth-estado p { margin: 0 0 10px; color: var(--muted); font-size: .92rem; max-width: 36ch; }
+.auth-icone { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-bg); color: var(--ok); }
+.auth-icone.bad { background: var(--bad-bg); color: var(--bad); }
+.auth-estado .botao { justify-content: center; }
+
+/* ── Página Administradores: formulários e colunas ───────────────────────── */
+.aviso[hidden] { display: none; }
+.botao.largo { width: 100%; justify-content: center; }
+
+.adm-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.adm-layout > * { min-width: 0; }
+.adm-layout .card-header { justify-content: flex-start; }
+.adm-layout .card-header > svg { flex-shrink: 0; color: var(--verde-texto); }
+
+.adm-layout form { display: flex; flex-direction: column; gap: 16px; }
+
+/* Aqui .form-grupo é só um campo (rótulo + entrada), não o cartão do cadastro */
+.adm-layout .form-grupo {
+  background: none; border: 0; border-radius: 0; padding: 0; gap: 6px; min-width: 0;
+}
+.adm-layout .form-grupo label { font-size: .82rem; font-weight: 600; color: var(--ink); }
+.adm-layout .form-grupo input {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: .9rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color .15s;
+  width: 100%;
+  min-width: 0;
+}
+.adm-layout .form-grupo input:focus { border-color: var(--verde); }
+.adm-layout .form-grupo input::placeholder { color: var(--muted); }
+
+.adm-layout .form-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+.adm-layout .form-add-row { grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.adm-layout .form-add-row .form-grupo-btn { grid-column: 1 / -1; }
+.adm-layout .form-add-row .form-grupo-btn label { display: none; }
+.adm-layout .form-dica { margin: -6px 0 0; }
+
+@media (max-width: 560px) {
+  .adm-layout .form-grid,
+  .adm-layout .form-add-row { grid-template-columns: 1fr; }
+}
+
+/* Celular: a barra de busca do topo escondia o resto e alargava a página inteira */
+@media (max-width: 768px) {
+  .topo-app { gap: 8px; }
+  .topo-app-busca { display: none; }
+}
+
+/* Administradores: uma coluna em telas médias e pequenas; lista da equipe sem sobreposição */
+@media (max-width: 1100px) {
+  .adm-layout { grid-template-columns: minmax(0, 1fr); }
+}
+.equipe-item { flex-wrap: wrap; row-gap: 10px; }
+.equipe-info { flex: 1 1 200px; }
+.equipe-acoes { margin-left: auto; }
+@media (max-width: 560px) {
+  .equipe-acoes { width: 100%; justify-content: flex-end; }
+  .equipe-sub { white-space: normal; word-break: break-all; }
+}
+
+/* Tipos e categorias: mensagem de lista vazia com respiro */
+.painel-tipos > p.apagado { padding: 18px 20px; margin: 0; }
+
+/* ===== Janelas de confirmação (assets/js/dialogo.js) ===== */
+.dlg-fundo {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(8, 14, 10, .55);
+  backdrop-filter: blur(2px);
+}
+.dlg-aberto { overflow: hidden; }
+.dlg-caixa {
+  width: 100%; max-width: 460px; max-height: calc(100vh - 32px); overflow: auto;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 22px 22px 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+}
+.dlg-titulo { margin: 0 0 6px; font-size: 1.1rem; line-height: 1.3; }
+.dlg-texto { margin: 0 0 14px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.dlg-rotulo { display: block; margin: 4px 0 6px; font-size: .82rem; font-weight: 600; }
+.dlg-area {
+  display: block; width: 100%; box-sizing: border-box; resize: vertical; min-height: 96px;
+  padding: 10px 12px; font: inherit; font-size: .92rem; line-height: 1.45;
+  color: var(--ink); background: var(--surface2);
+  border: 1px solid var(--line); border-radius: 10px;
+}
+.dlg-area:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+.dlg-area[aria-invalid="true"] { border-color: var(--bad); }
+.dlg-contador { margin-top: 4px; text-align: right; font-size: .74rem; color: var(--muted); }
+.dlg-erro { margin-top: 6px; font-size: .82rem; color: var(--bad); }
+.dlg-erro[hidden] { display: none; }
+.dlg-botoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+@media (max-width: 480px) {
+  .dlg-botoes { flex-direction: column-reverse; }
+  .dlg-botoes .botao { width: 100%; justify-content: center; }
+}
+
+/* Motivo da suspensão sob o selo de situação, nas listas de itens */
+.motivo-item { margin-top: 6px; max-width: 240px; font-size: .76rem; line-height: 1.4; color: var(--muted); }
+.motivo-item strong { color: var(--ink); }
+.dlg-botoes .botao.perigo-solido { background: #B03030; color: #fff; }
+.dlg-botoes .botao.perigo-solido:hover { background: #8B2020; }

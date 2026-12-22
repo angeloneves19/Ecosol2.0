@@ -19,7 +19,7 @@ const BAIRROS = {
   'Itapuã':          { lat: -30.1500, lng: -51.0700 }
 }
 
-// Declarações globais — DEVEM vir antes de qualquer IIFE que as use
+// Declarações globais: DEVEM vir antes de qualquer IIFE que as use
 const POR_PAGINA = 12
 let params = new URLSearchParams(location.search)
 let minhaLocalizacao = null

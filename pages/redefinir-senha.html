@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nova senha — Trama Viamão</title>
+  <title>Nova senha | Trama Viamão</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/tema.js"></script>
@@ -35,56 +35,52 @@
   </div>
 
   <!-- Formulário -->
-  <div role="main" id="conteudo" tabindex="-1" class="auth-form-wrap">
-    <div class="auth-form">
+  <div role="main" id="conteudo" tabindex="-1" class="auth-formulario">
+    <div class="auth-logo-mobile">
+      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="10" fill="#176849"/><path d="M14 34 C14 24 24 20 24 14 C24 20 34 24 34 34" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+      Rede Solidária Viamão
+    </div>
 
-      <div class="auth-form-logo">
-        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="10" fill="#176849"/><path d="M14 34 C14 24 24 20 24 14 C24 20 34 24 34 34" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
-        <span>Rede Solidária</span>
-      </div>
-
+    <div class="auth-titulo">
       <h2>Criar nova senha</h2>
+      <p>Escolha uma senha com pelo menos 8 caracteres.</p>
+    </div>
 
-      <div id="aviso" style="display:none" class="aviso"></div>
+    <div id="aviso" style="display:none" class="aviso" role="alert"></div>
 
-      <!-- Estado: aguardando o token do Supabase -->
-      <div id="estado-aguardando" style="text-align:center;padding:2rem 0">
-        <div class="loading-wrap"><div class="spinner"></div></div>
-        <p style="color:var(--muted)">Verificando link de recuperação…</p>
+    <!-- Estado: aguardando o token do Supabase -->
+    <div id="estado-aguardando" class="auth-estado" role="status">
+      <div class="loading-wrap"><div class="spinner"></div></div>
+      <p>Verificando o link de recuperação…</p>
+    </div>
+
+    <!-- Formulário de nova senha (mostrado após receber o token) -->
+    <div id="form-nova-senha" class="auth-form" style="display:none">
+      <div class="campo">
+        <label for="campo-senha">Nova senha</label>
+        <input type="password" id="campo-senha" placeholder="Mínimo 8 caracteres" minlength="8" autocomplete="new-password">
       </div>
-
-      <!-- Formulário de nova senha (mostrado após receber o token) -->
-      <div id="form-nova-senha" style="display:none">
-        <p style="color:var(--muted);margin-bottom:1.5rem">Digite a nova senha. Mínimo de 8 caracteres.</p>
-        <div class="campo">
-          <label for="campo-senha">Nova senha</label>
-          <input type="password" id="campo-senha" placeholder="Mínimo 8 caracteres" minlength="8" autocomplete="new-password">
-        </div>
-        <div class="campo" style="margin-top:.75rem">
-          <label for="campo-senha2">Confirmar senha</label>
-          <input type="password" id="campo-senha2" placeholder="Repita a nova senha" autocomplete="new-password">
-        </div>
-        <button type="button" class="botao" id="btn-salvar" style="margin-top:1.25rem;width:100%;justify-content:center">
-          Salvar nova senha
-        </button>
+      <div class="campo">
+        <label for="campo-senha2">Confirmar senha</label>
+        <input type="password" id="campo-senha2" placeholder="Repita a nova senha" autocomplete="new-password">
       </div>
+      <button type="button" class="botao w-full" id="btn-salvar" style="justify-content:center">Salvar nova senha</button>
+    </div>
 
-      <!-- Sucesso -->
-      <div id="form-sucesso" style="display:none;text-align:center">
-        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--verde)" stroke-width="1.5" style="margin-bottom:1rem"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        <h3 style="margin-bottom:.5rem">Senha atualizada!</h3>
-        <p style="color:var(--muted)">Sua senha foi salva. Você já pode entrar.</p>
-        <a href="entrar.html" class="botao" style="margin-top:1.5rem;display:inline-flex">Ir para o login</a>
-      </div>
+    <!-- Sucesso -->
+    <div id="form-sucesso" class="auth-estado" style="display:none" role="status">
+      <span class="auth-icone"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+      <h3>Senha atualizada</h3>
+      <p>Sua senha foi salva. Agora é só entrar com a nova senha.</p>
+      <a href="entrar.html" class="botao">Ir para o login</a>
+    </div>
 
-      <!-- Link expirado ou inválido -->
-      <div id="estado-erro" style="display:none;text-align:center">
-        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--danger,#c0392b)" stroke-width="1.5" style="margin-bottom:1rem"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <h3 style="margin-bottom:.5rem">Link inválido ou expirado</h3>
-        <p style="color:var(--muted)">O link de recuperação expirou ou já foi usado. Solicite um novo.</p>
-        <a href="recuperar-senha.html" class="botao ghost" style="margin-top:1.5rem;display:inline-flex">Solicitar novo link</a>
-      </div>
-
+    <!-- Link expirado ou inválido -->
+    <div id="estado-erro" class="auth-estado" style="display:none">
+      <span class="auth-icone bad"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg></span>
+      <h3>Link inválido ou expirado</h3>
+      <p>O link de recuperação venceu ou já foi usado. Peça um novo para continuar.</p>
+      <a href="recuperar-senha.html" class="botao ghost">Pedir novo link</a>
     </div>
   </div>
 </div>

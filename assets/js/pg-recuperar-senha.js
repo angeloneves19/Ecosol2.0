@@ -44,6 +44,8 @@ btnEnviar.addEventListener('click', async () => {
 
   // Exibe tela de sucesso mesmo que o e-mail não exista (evita enumeração de usuários)
   formRecuperar.style.display = 'none'
+  document.querySelector('.auth-titulo').style.display = 'none'
+  document.querySelector('.auth-link').style.display = 'none'
   formSucesso.style.display = ''
 })
 

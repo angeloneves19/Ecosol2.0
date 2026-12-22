@@ -30,7 +30,7 @@ function renderTabela(itens) {
   const sitMap = { 1: ['warn', 'Pendente'], 2: ['ok', 'Disponível'], 3: ['dead', 'Indisponível'], 4: ['off', 'Suspenso'], 5: ['bad', 'Recusado'], 6: ['dead', 'Descontinuado'] }
 
   tbody.innerHTML = filtrados.map(it => {
-    const [cls, label] = sitMap[it.id_situacao] || ['off', '—']
+    const [cls, label] = sitMap[it.id_situacao] || ['off', '-']
     const fotos = (it.foto_item || []).sort((a, b) => a.seq - b.seq)
     const fotoUrl = fotos[0]?.url_imagem
     return `<tr>
@@ -43,8 +43,8 @@ function renderTabela(itens) {
         </div>
       </td>
       <td><strong>${escapar(it.nome)}</strong></td>
-      <td><span style="font-size:.82rem;color:var(--muted)">${escapar((it.item_tipo_de_item || []).map(r => r.tipo_de_item?.nome).filter(Boolean).join(', ') || '—')}</span></td>
-      <td><span class="badge ${cls} dot">${label}</span></td>
+      <td><span style="font-size:.82rem;color:var(--muted)">${escapar((it.item_tipo_de_item || []).map(r => r.tipo_de_item?.nome).filter(Boolean).join(', ') || '-')}</span></td>
+      <td><span class="badge ${cls} dot">${label}</span>${it.id_situacao === 4 && it.motivo_situacao ? `<div class="motivo-item"><strong>Motivo:</strong> ${escapar(it.motivo_situacao)}</div>` : ''}</td>
       <td><span style="font-size:.82rem;color:var(--muted)">${new Date(it.criado_em).toLocaleDateString('pt-BR')}</span></td>
       <td>
         <div class="acoes-tabela">
@@ -76,7 +76,7 @@ async function init() {
   if (empData) {
     const { data: itens } = await supabase
       .from('item')
-      .select('id, nome, id_situacao, criado_em, item_tipo_de_item(tipo_de_item(nome)), foto_item(url_imagem, seq)')
+      .select('*, item_tipo_de_item(tipo_de_item(nome)), foto_item(url_imagem, seq)')
       .eq('id_empreendimento', empData.id)
       .order('criado_em', { ascending: false })
 

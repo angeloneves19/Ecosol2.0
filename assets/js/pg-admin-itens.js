@@ -1,6 +1,7 @@
 import { supabase } from './supabase.js'
 import { usuarioLogado, ehAdministrador, ligarBotaoSair } from './sessao.js'
 import { escapar, mensagemErro } from './util.js'
+import { pedirMotivo, avisar } from './dialogo.js'
 
 const u = await usuarioLogado()
 if (!u || !(await ehAdministrador(u.id))) {
@@ -15,7 +16,7 @@ let filtroAtual = 'todos'
 
 const { data: itens } = await supabase
   .from('item')
-  .select('id, nome, id_situacao, criado_em, empreendimento(nome), item_tipo_de_item(tipo_de_item(nome))')
+  .select('*, empreendimento(nome), item_tipo_de_item(tipo_de_item(nome))')
   .order('criado_em', { ascending: false })
 
 todosItens = itens || []
@@ -45,12 +46,12 @@ function renderTabela() {
   const sitMap = { 1: ['warn','Pendente'], 2: ['ok','Disponível'], 4: ['off','Suspenso'], 5: ['bad','Recusado'], 6: ['dead','Descontinuado'] }
 
   tbody.innerHTML = filtrados.map(it => {
-    const [cls, label] = sitMap[it.id_situacao] || ['off','—']
+    const [cls, label] = sitMap[it.id_situacao] || ['off','-']
     return `<tr>
       <td><strong>${escapar(it.nome)}</strong></td>
-      <td style="font-size:.82rem">${escapar(it.empreendimento?.nome || '—')}</td>
-      <td><span style="font-size:.78rem;color:var(--muted)">${escapar((it.item_tipo_de_item || []).map(r => r.tipo_de_item?.nome).filter(Boolean).join(', ') || '—')}</span></td>
-      <td><span class="badge ${cls} dot">${label}</span></td>
+      <td style="font-size:.82rem">${escapar(it.empreendimento?.nome || '-')}</td>
+      <td><span style="font-size:.78rem;color:var(--muted)">${escapar((it.item_tipo_de_item || []).map(r => r.tipo_de_item?.nome).filter(Boolean).join(', ') || '-')}</span></td>
+      <td><span class="badge ${cls} dot">${label}</span>${it.id_situacao === 4 && it.motivo_situacao ? `<div class="motivo-item"><strong>Motivo:</strong> ${escapar(it.motivo_situacao)}</div>` : ''}</td>
       <td><span style="font-size:.82rem;color:var(--muted)">${new Date(it.criado_em).toLocaleDateString('pt-BR')}</span></td>
       <td>
         <div class="acoes-tabela">
@@ -74,16 +75,39 @@ document.querySelector('.abas').addEventListener('click', e => {
 })
 document.getElementById('busca-itens').addEventListener('input', renderTabela)
 
-async function mudarSituacaoItem(id, novaSit) {
-  const { error } = await supabase.from('item').update({ id_situacao: novaSit }).eq('id', id)
-  if (error) { alert(mensagemErro(error, 'Não foi possível alterar a situação do item.')); return }
+async function mudarSituacaoItem(id, novaSit, motivo = '') {
+  // O motivo só vale para suspensão; ao reativar ele é apagado.
+  let { error } = await supabase.from('item').update({ id_situacao: novaSit, motivo_situacao: motivo }).eq('id', id)
+  // Banco ainda sem a coluna motivo_situacao em item (falta rodar o SQL de atualização):
+  // muda a situação mesmo assim e avisa que o motivo não foi gravado.
+  let semColuna = false
+  if (error && /motivo_situacao|column|schema cache/i.test(error.message || '')) {
+    semColuna = true
+    ;({ error } = await supabase.from('item').update({ id_situacao: novaSit }).eq('id', id))
+  }
+  if (error) { await avisar({ titulo: 'Não foi possível alterar o item', texto: mensagemErro(error, 'Tente de novo em instantes.') }); return }
   const idx = todosItens.findIndex(it => it.id === id)
-  if (idx >= 0) todosItens[idx].id_situacao = novaSit
+  if (idx >= 0) { todosItens[idx].id_situacao = novaSit; todosItens[idx].motivo_situacao = semColuna ? '' : motivo }
+  const c = { 2: 0, 4: 0 }
+  todosItens.forEach(it => { if (c[it.id_situacao] !== undefined) c[it.id_situacao]++ })
+  document.getElementById('cnt-disp').textContent = c[2]
+  document.getElementById('cnt-susp').textContent = c[4]
   renderTabela()
+  if (semColuna) await avisar({ titulo: 'Item alterado, mas sem motivo', texto: 'O banco ainda não tem a coluna do motivo. Rode o arquivo ATUALIZAR_SUPABASE_EXISTENTE.sql no Supabase para o dono do item conseguir ler o motivo.' })
 }
 
 const reativarItem = (id) => mudarSituacaoItem(id, 2)
-const suspenderItem = (id) => { if (confirm('Suspender este item?')) mudarSituacaoItem(id, 4) }
+async function suspenderItem(id) {
+  const item = todosItens.find(it => it.id === id)
+  const motivo = await pedirMotivo({
+    titulo: 'Suspender item',
+    texto: item ? `"${item.nome}" deixa de aparecer na busca pública até ser reativado.` : 'O item deixa de aparecer na busca pública até ser reativado.',
+    rotulo: 'Motivo da suspensão',
+    rotuloConfirmar: 'Suspender item',
+  })
+  if (motivo === null) return
+  mudarSituacaoItem(id, 4, motivo)
+}
 
 // Botões da tabela (sem onclick inline, por causa da CSP)
 document.addEventListener('click', (ev) => {

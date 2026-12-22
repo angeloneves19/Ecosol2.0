@@ -1,5 +1,5 @@
 -- =============================================================================
--- TRAMA VIAMÃO — Seed de demonstração (v5)
+-- TRAMA VIAMÃO: Seed de demonstração (v5)
 -- 10 empreendimentos · 3 itens cada · 2 fotos por item
 -- v5: categorias organizacionais (spec v1.4) + novos campos de contato
 -- =============================================================================

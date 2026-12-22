@@ -1,11 +1,11 @@
-# Guia Completo — Configuração do Banco de Dados
+# Guia Completo: Configuração do Banco de Dados
 ## Projeto Trama Viamão · Rede Solidária Viamão · IFRS Campus Viamão
 
 ---
 
 ## Visão Geral
 
-Este guia explica **passo a passo** como criar todo o banco de dados do zero no Supabase para colocar o site Trama Viamão no ar. Siga a ordem dos passos — cada etapa depende da anterior.
+Este guia explica **passo a passo** como criar todo o banco de dados do zero no Supabase para colocar o site Trama Viamão no ar. Siga a ordem dos passos, cada etapa depende da anterior.
 
 **Tempo estimado:** 20–30 minutos
 
@@ -30,7 +30,7 @@ Este guia explica **passo a passo** como criar todo o banco de dados do zero no 
 
 ---
 
-## PASSO 1 — Criar o projeto no Supabase
+## PASSO 1: Criar o projeto no Supabase
 
 1. Acesse [supabase.com](https://supabase.com) e faça login
 2. Clique em **"New Project"**
@@ -43,7 +43,7 @@ Este guia explica **passo a passo** como criar todo o banco de dados do zero no 
 
 ---
 
-## PASSO 2 — Configurar a URL do site (obrigatório para recuperação de senha)
+## PASSO 2: Configurar a URL do site (obrigatório para recuperação de senha)
 
 > Sem isto o link de "esqueci minha senha" não funciona.
 
@@ -62,7 +62,7 @@ Este guia explica **passo a passo** como criar todo o banco de dados do zero no 
 
 ---
 
-## PASSO 3 — Executar os arquivos SQL (01, 02, 03 e 04, nesta ordem)
+## PASSO 3: Executar os arquivos SQL (01, 02, 03 e 04, nesta ordem)
 
 ### Como executar:
 
@@ -75,37 +75,37 @@ Este guia explica **passo a passo** como criar todo o banco de dados do zero no 
 
 ---
 
-### PASSO 3.1 — Executar `01_tabelas.sql`
+### PASSO 3.1: Executar `01_tabelas.sql`
 
 Cria as **13 tabelas** do sistema. Execute primeiro.
 
 Tabelas criadas (em ordem de dependência):
-1. `natureza_de_item` — se um item é produto ou serviço
-2. `categoria_de_empreendimento` — categorias dos negócios
-3. `tipo_de_item` — tipos específicos (ex: Artesanato em Argila)
-4. `empreendimento` — os negócios/cooperativas cadastrados na rede
-5. `usuario` — perfis dos usuários
-6. `usuario_empreendimento` — quem é dono de qual negócio
-7. `administrador` — usuários com poderes de admin
-8. `item` — produtos e serviços de cada negócio
-9. `foto_item` — galeria de fotos de cada item
-10. `foto_empreendimento` — galeria de fotos do perfil do empreendimento
-11. `item_tipo_de_item` — relação entre itens e seus tipos
-12. `endereco` — endereços dos empreendimentos
-13. `config_home` — configurações editáveis da página inicial
+1. `natureza_de_item`: se um item é produto ou serviço
+2. `categoria_de_empreendimento`: categorias dos negócios
+3. `tipo_de_item`: tipos específicos (ex: Artesanato em Argila)
+4. `empreendimento`: os negócios/cooperativas cadastrados na rede
+5. `usuario`: perfis dos usuários
+6. `usuario_empreendimento`: quem é dono de qual negócio
+7. `administrador`: usuários com poderes de admin
+8. `item`: produtos e serviços de cada negócio
+9. `foto_item`: galeria de fotos de cada item
+10. `foto_empreendimento`: galeria de fotos do perfil do empreendimento
+11. `item_tipo_de_item`: relação entre itens e seus tipos
+12. `endereco`: endereços dos empreendimentos
+13. `config_home`: configurações editáveis da página inicial
 
-✅ **Como saber que funcionou:** no menu lateral, clique em "Table Editor" — você verá as 13 tabelas listadas.
+✅ **Como saber que funcionou:** no menu lateral, clique em "Table Editor", você verá as 13 tabelas listadas.
 
 ---
 
-### PASSO 3.2 — Executar `02_rls.sql`
+### PASSO 3.2: Executar `02_rls.sql`
 
-Configura o **RLS (Row Level Security)** — as regras de segurança que definem:
+Configura o **RLS (Row Level Security)**, as regras de segurança que definem:
 - Quem pode **ver** cada tabela
 - Quem pode **editar/deletar** cada registro
 
 > **Por que o RLS é necessário?**
-> O Supabase, por padrão, bloquearia todas as requisições da API. Com o RLS você abre exatamente o que precisa — nem mais, nem menos.
+> O Supabase, por padrão, bloquearia todas as requisições da API. Com o RLS você abre exatamente o que precisa, nem mais, nem menos.
 
 **Regras aplicadas:**
 - O visitante **não lê as tabelas** `empreendimento`, `item` e `endereco` (elas têm CPF, CNPJ, telefones). Ele lê as *views* `empreendimento_publico`, `item_publico` e `endereco_publico`, que só trazem empreendimentos **ativos** e entregam `NULL` no lugar de qualquer campo que o dono marcou como "não visível". Assim o dado privado nunca sai do banco, nem pela API
@@ -123,7 +123,7 @@ Configura o **RLS (Row Level Security)** — as regras de segurança que definem
 
 ---
 
-### PASSO 3.3 — Executar `03_funcoes.sql`
+### PASSO 3.3: Executar `03_funcoes.sql`
 
 Cria duas funções: **`cadastrar_empreendimento`**, que o formulário de cadastro chama, e **`pausar_meu_empreendimento`**, que o botão "Pausar cadastro" do perfil usa (só alterna entre ativo e pausado; o resto da situação é da administração).
 
@@ -136,7 +136,7 @@ Ela grava, **numa operação só**, o usuário, o empreendimento (com CPF/CNPJ, 
 
 ---
 
-### PASSO 3.4 — Executar `04_seed.sql`
+### PASSO 3.4: Executar `04_seed.sql`
 
 Insere os **dados iniciais** que o site precisa para funcionar:
 - 2 naturezas de item: `produto` (id 1) e `servico` (id 2). **O site depende dessa ordem.**
@@ -154,7 +154,7 @@ Esses tipos são os que aparecem como filtro na página inicial, depois que o vi
 
 ---
 
-## PASSO 4 — Criar o bucket de fotos
+## PASSO 4: Criar o bucket de fotos
 
 O sistema usa **um único bucket**, chamado `fotos`, com duas pastas: `itens/{id_empreendimento}/` (fotos dos itens) e `empreendimentos/{id_empreendimento}/` (logo). Tudo é criado por SQL:
 
@@ -169,7 +169,7 @@ O que isso configura: bucket público (qualquer pessoa vê as fotos), limite de 
 
 ---
 
-## PASSO 5 — Conectar o site ao Supabase
+## PASSO 5: Conectar o site ao Supabase
 
 O site precisa de duas informações do teu projeto:
 
@@ -191,7 +191,7 @@ O site precisa de duas informações do teu projeto:
 
 ---
 
-## PASSO 6 — Criar o primeiro administrador
+## PASSO 6: Criar o primeiro administrador
 
 O sistema precisa de pelo menos um admin para aprovar os empreendimentos cadastrados e gerenciar os itens.
 
@@ -229,7 +229,7 @@ O sistema precisa de pelo menos um admin para aprovar os empreendimentos cadastr
 
 ---
 
-## PASSO 6.1 — Configurar o login por e-mail (faça ANTES de apresentar)
+## PASSO 6.1: Configurar o login por e-mail (faça ANTES de apresentar)
 
 No painel do Supabase, em **Authentication**:
 
@@ -244,63 +244,63 @@ No painel do Supabase, em **Authentication**:
 
 ---
 
-## PASSO 7 — Testar o sistema
+## PASSO 7: Testar o sistema
 
 Faça estes testes na ordem para confirmar que tudo está funcionando:
 
-### ✅ Teste 1 — Busca pública funciona
+### ✅ Teste 1: Busca pública funciona
 - Acesse `index.html` no navegador
 - A página deve carregar sem erros no console (F12)
 
-### ✅ Teste 2 — Cadastro de empreendimento funciona
+### ✅ Teste 2: Cadastro de empreendimento funciona
 - Acesse `pages/cadastrar.html`
 - Preencha o formulário. Ele pede: nome, e-mail, senha (e repetir), nome do empreendimento, categoria, CPF ou CNPJ, nome fantasia, descrição, até 3 telefones, até 3 WhatsApps, site, Facebook, Instagram, endereço completo (o CEP preenche rua, cidade e estado sozinho). Cada dado tem a caixa **"Visível no site"**
 - Após o cadastro, você deve ser redirecionado para `status-pendente.html`
 - No Supabase → Table Editor → `empreendimento`, o novo registro aparece com `id_situacao = 1`, e em `endereco` aparece o endereço informado
 
-### ✅ Teste 3 — Painel do empreendedor funciona
+### ✅ Teste 3: Painel do empreendedor funciona
 - Faça login com a conta criada no teste anterior
 - Acesse `pages/painel.html`
 - O painel deve mostrar o empreendimento (mesmo com situação Pendente)
 
-### ✅ Teste 4 — Aprovação pelo admin funciona
+### ✅ Teste 4: Aprovação pelo admin funciona
 - Faça login com a conta de admin (você cai em `pages/admin.html`)
 - O empreendimento de teste aparece na fila de pendentes
 - Em **Empreendimentos**, aprove (muda `id_situacao` para 2). Ao **recusar** ou **suspender**, o sistema pede o motivo, e o empreendedor o lê na tela de situação dele
 - Acesse `index.html` e busque. O empreendimento aparece nos resultados e também na aba **Empreendimentos**
 
-### ✅ Teste 4.1 — Tipos e filtro por tipo
+### ✅ Teste 4.1: Tipos e filtro por tipo
 - Como admin, abra **Tipos** e crie um tipo de produto novo (por exemplo, "Doces")
 - Como empreendedor, abra **Novo item**, escolha **Produto**, marque o tipo e salve
 - Na página inicial, clique em **Produtos** e depois no tipo. Só os itens daquele tipo aparecem. O mesmo vale para **Serviços**
 
-### ✅ Teste 5 — Recuperação de senha funciona
+### ✅ Teste 5: Recuperação de senha funciona
 - Faça logout
 - Acesse `pages/entrar.html` → clique em "Esqueci minha senha"
 - Digite o e-mail cadastrado
 - Verifique o e-mail (pode cair no spam)
-- Clique no link recebido — deve abrir `redefinir-senha.html` com o formulário de nova senha
+- Clique no link recebido: deve abrir `redefinir-senha.html` com o formulário de nova senha
 
-### ✅ Teste 6 — Upload de foto funciona
+### ✅ Teste 6: Upload de foto funciona
 - Faça login como empreendedor
 - Acesse `pages/perfil.html`
 - Clique em "Trocar foto" e envie uma imagem
 - A foto deve aparecer no perfil
 
-### ✅ Teste 7 — "Visível no site" funciona
+### ✅ Teste 7: "Visível no site" funciona
 - Em `pages/perfil.html`, desmarque "Visível" do WhatsApp e salve
 - Abra a página pública do empreendimento: esse WhatsApp não deve aparecer
 
-### ✅ Teste 8 — Pausar e reativar o cadastro
+### ✅ Teste 8: Pausar e reativar o cadastro
 - Com um empreendimento **aprovado**, abra `pages/perfil.html`, role até "Pausar cadastro" e clique no botão
 - Você cai na tela "Cadastro pausado" e os itens somem da busca
 - Clique em "Reativar cadastro", depois em "Reativar cadastro" de novo no perfil: o painel volta e os itens reaparecem
 
-### ✅ Teste 9 — Trocar a senha e recuperar a senha
+### ✅ Teste 9: Trocar a senha e recuperar a senha
 - Logado, abra `pages/perfil.html`, bloco "Trocar senha": digite a senha atual errada (deve recusar), depois a certa e uma nova com 8+ caracteres. Os outros aparelhos conectados são desconectados.
 - Na tela de login, clique em "Esqueci minha senha", informe um e-mail da equipe do projeto (veja o Passo 2), abra o link recebido e defina a nova senha. Depois dela, entre com a senha nova.
 
-### ✅ Teste 10 — Dados privados não vazam (segurança)
+### ✅ Teste 10: Dados privados não vazam (segurança)
 Abra o console do navegador (F12) numa página do site e rode, trocando `URL` e `CHAVE` pelos do seu `supabase.js`:
 ```js
 const r = await fetch('URL/rest/v1/empreendimento?select=cnpj,cpf,telefone1', { headers: { apikey: 'CHAVE' } })
@@ -309,7 +309,7 @@ const v = await fetch('URL/rest/v1/empreendimento_publico?select=nome,cnpj,cpf,t
 console.log(await v.json())   // cnpj, cpf e telefone1 devem ser null quando o dono marcou "não visível"
 ```
 
-### ✅ Teste 11 — LGPD: aceite, baixar dados e excluir conta
+### ✅ Teste 11: LGPD: aceite, baixar dados e excluir conta
 - Em `cadastrar.html`, tente criar a conta **sem** marcar "Li e aceito os Termos de Uso e a Política de Privacidade": o formulário não deve avançar. Todos os "Visível no site" devem começar **desmarcados**.
 - Depois de criar a conta e entrar, no SQL Editor rode `select aceite_termos_em, aceite_versao from usuario order by id desc limit 3;`: a conta nova deve ter data e a versão `1.0`.
 - Em **Meu perfil**, clique em "Baixar meus dados": deve baixar um arquivo `.json` com os dados da conta.
@@ -321,7 +321,7 @@ console.log(await v.json())   // cnpj, cpf e telefone1 devem ser null quando o d
 ## Estrutura do Banco de Dados (Resumo Visual)
 
 ```
-auth.users (Supabase Auth — gerenciado automaticamente)
+auth.users (Supabase Auth, gerenciado automaticamente)
     │
     └─► usuario (perfil do usuário)
             │
@@ -333,7 +333,7 @@ auth.users (Supabase Auth — gerenciado automaticamente)
                                                           ├─► foto_item
                                                           └─► item_tipo_de_item
 
-config_home (configurações da página inicial — editadas pelo admin)
+config_home (configurações da página inicial, editadas pelo admin)
 ```
 
 ---
@@ -367,7 +367,7 @@ Itens cadastrados pelo empreendedor **já nascem no ar** (`id_situacao = 2`). N�
 
 ## Problemas Comuns
 
-### "Não consigo fazer login — diz que e-mail não confirmado"
+### "Não consigo fazer login: diz que e-mail não confirmado"
 Vá em Supabase → Authentication → Sign In / Providers → Email e desligue **"Confirm email"** durante a demonstração (ou configure um servidor SMTP real).
 
 > **Adicionar administrador pela tela de admin:** a conta é criada num cliente separado, então a sessão de quem está logado não é trocada. Isso depende de o arquivo `assets/js/supabase.js` exportar `SUPABASE_URL` e `SUPABASE_ANON_KEY` (o `supabase.exemplo.js` já exporta). Se não exportar, a tela usa o método antigo, que pode trocar a sessão.
@@ -403,7 +403,7 @@ Rode `SELECT id, nome FROM natureza_de_item ORDER BY id;`. O correto é `1 produ
 
 ---
 
-## PASSO 8 — Colocar o site para funcionar
+## PASSO 8: Colocar o site para funcionar
 
 O site é estático: não precisa de Node nem de build. Só precisa ser servido por HTTP.
 
@@ -420,10 +420,10 @@ O site é estático: não precisa de Node nem de build. Só precisa ser servido 
 
 ## Tecnologias Utilizadas
 
-- **Supabase** — Backend as a Service (banco PostgreSQL, autenticação, storage)
-- **HTML / CSS / JavaScript** — Frontend estático puro (sem framework)
-- **ES Modules** — organização do JavaScript em módulos
-- **ViaCEP** — API gratuita para busca de endereço por CEP
+- **Supabase**: Backend as a Service (banco PostgreSQL, autenticação, storage)
+- **HTML / CSS / JavaScript**: Frontend estático puro (sem framework)
+- **ES Modules**: organização do JavaScript em módulos
+- **ViaCEP**: API gratuita para busca de endereço por CEP
 
 ---
 

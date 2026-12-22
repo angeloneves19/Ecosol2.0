@@ -1,6 +1,7 @@
 import { supabase } from './supabase.js'
 import { usuarioLogado, ehAdministrador, ligarBotaoSair } from './sessao.js'
 import { escapar, mensagemErro } from './util.js'
+import { pedirMotivo, avisar } from './dialogo.js'
 
 const u = await usuarioLogado()
 if (!u || !(await ehAdministrador(u.id))) {
@@ -48,11 +49,11 @@ function renderTabela() {
   const sitMap = { 1: ['warn','Pendente'], 2: ['ok','Ativo'], 6: ['dead','Excluído'], 4: ['off','Suspenso'], 5: ['bad','Recusado'] }
 
   tbody.innerHTML = filtrados.map(e => {
-    const [cls, label] = sitMap[e.id_situacao] || ['off','—']
+    const [cls, label] = sitMap[e.id_situacao] || ['off','-']
     return `<tr>
       <td><strong>${escapar(e.nome)}</strong></td>
       <td><span class="badge ${cls} dot">${label}</span></td>
-      <td><span class="apagado" style="font-size:.82rem">—</span></td>
+      <td><span class="apagado" style="font-size:.82rem">-</span></td>
       <td><span style="font-size:.82rem;color:var(--muted)">${new Date(e.criado_em).toLocaleDateString('pt-BR')}</span></td>
       <td>
         <div class="acoes-tabela">
@@ -84,7 +85,7 @@ document.getElementById('busca-emps').addEventListener('input', renderTabela)
 async function mudarSituacao(id, novaSit, motivo = '') {
   // O motivo só vale para recusa/suspensão; ao aprovar ou reativar ele é apagado.
   const { error } = await supabase.from('empreendimento').update({ id_situacao: novaSit, motivo_situacao: motivo }).eq('id', id)
-  if (error) { alert(mensagemErro(error, 'Não foi possível alterar a situação.')); return false }
+  if (error) { await avisar({ titulo: 'Não foi possível alterar a situação', texto: mensagemErro(error, 'Tente de novo em instantes.') }); return false }
   const idx = todosEmps.findIndex(e => e.id === id)
   if (idx >= 0) todosEmps[idx].id_situacao = novaSit
   // recalc
@@ -100,15 +101,28 @@ async function mudarSituacao(id, novaSit, motivo = '') {
 }
 
 const aprovarEmp = (id) => mudarSituacao(id, 2)
-const recusarEmp = (id) => {
-  const motivo = prompt('Recusar este empreendimento.\nEscreva o motivo (o empreendedor vai ler):')
-  if (motivo === null) return            // cancelou
-  mudarSituacao(id, 5, motivo.trim())
-}
-const suspenderEmp = (id) => {
-  const motivo = prompt('Suspender este empreendimento.\nEscreva o motivo (o empreendedor vai ler):')
+const nomeDe = (id) => todosEmps.find(e => e.id === id)?.nome || ''
+async function recusarEmp(id) {
+  const n = nomeDe(id)
+  const motivo = await pedirMotivo({
+    titulo: 'Recusar empreendimento',
+    texto: n ? `"${n}" não será publicado. O empreendedor vai ler o motivo abaixo.` : 'O empreendedor vai ler o motivo abaixo.',
+    rotulo: 'Motivo da recusa',
+    rotuloConfirmar: 'Recusar',
+  })
   if (motivo === null) return
-  mudarSituacao(id, 4, motivo.trim())
+  mudarSituacao(id, 5, motivo)
+}
+async function suspenderEmp(id) {
+  const n = nomeDe(id)
+  const motivo = await pedirMotivo({
+    titulo: 'Suspender empreendimento',
+    texto: n ? `"${n}" e os itens dele saem da busca pública até a reativação. O empreendedor vai ler o motivo abaixo.` : 'O empreendedor vai ler o motivo abaixo.',
+    rotulo: 'Motivo da suspensão',
+    rotuloConfirmar: 'Suspender',
+  })
+  if (motivo === null) return
+  mudarSituacao(id, 4, motivo)
 }
 const reativarEmp = (id) => mudarSituacao(id, 2)
 

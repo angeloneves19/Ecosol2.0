@@ -52,7 +52,7 @@ if (!emp) {
   return
 }
 
-document.title = emp.nome + ' — Trama Viamão'
+document.title = emp.nome + ' | Trama Viamão'
 document.getElementById('emp-nome').textContent = emp.nome
 document.getElementById('emp-desc').textContent = emp.descricao || ''
 document.getElementById('emp-categoria').textContent = emp.categoria_nome || 'Empreendimento'

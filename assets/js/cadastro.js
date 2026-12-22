@@ -174,7 +174,7 @@ form.addEventListener('submit', async (e) => {
       return resetBtn()
     }
 
-    // E-mail já existe no Auth — tenta entrar para ver se é usuário fantasma
+    // E-mail já existe no Auth, tenta entrar para ver se é usuário fantasma
     const { error: errLogin } = await supabase.auth.signInWithPassword({ email, password: senha })
     if (errLogin) {
       const naoConfirmado = String(errLogin.message + ' ' + (errLogin.code || '')).toLowerCase().includes('not confirmed')
@@ -223,7 +223,7 @@ form.addEventListener('submit', async (e) => {
       }
       const u = lista?.[0]
       if (u) {
-        // Cadastro completo — só precisa entrar
+        // Cadastro completo, só precisa entrar
         mostrarErro('Esta conta já está completa. Clique em "Entrar agora" para acessar.')
         return resetBtn()
       }

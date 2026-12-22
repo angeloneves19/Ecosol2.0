@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js'
+import { confirmar } from './dialogo.js'
 import { meuEmpreendimento, ligarBotaoSair, SITUACOES } from './sessao.js'
 import {
   escapar, mensagemErro, apenasDigitos, mascaraTelefone, mascaraCep, mascaraDocumento, tipoDocumento,
@@ -276,7 +277,7 @@ async function init() {
     desenharPausa()
     btnPausa.addEventListener('click', async () => {
       const pausar = situacaoAtual === 2
-      if (pausar && !confirm('Pausar o cadastro? Seus itens deixam de aparecer na busca até você reativar.')) return
+      if (pausar && !(await confirmar({ titulo: 'Pausar o cadastro', texto: 'Seus itens deixam de aparecer na busca até você reativar. Nada é apagado.', rotuloConfirmar: 'Pausar cadastro' }))) return
       btnPausa.disabled = true
       const { data, error } = await supabase.rpc('pausar_meu_empreendimento', { p_pausar: pausar })
       btnPausa.disabled = false

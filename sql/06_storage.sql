@@ -1,5 +1,5 @@
 -- =============================================================================
--- TRAMA VIAMÃO — ARQUIVO 6: STORAGE (fotos) COM SEGURANÇA
+-- TRAMA VIAMÃO: ARQUIVO 6: STORAGE (fotos) COM SEGURANÇA
 -- Execute DEPOIS do 02_rls.sql (usa as funções e_admin_ativo e sou_dono_emp).
 -- Pode ser executado de novo com segurança.
 --

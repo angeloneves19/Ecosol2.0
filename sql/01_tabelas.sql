@@ -1,5 +1,5 @@
 -- =============================================================================
--- TRAMA VIAMÃO — Rede Solidária Viamão
+-- TRAMA VIAMÃO: Rede Solidária Viamão
 -- IFRS Campus Viamão
 -- =============================================================================
 -- ARQUIVO 1: CRIAÇÃO DE TODAS AS TABELAS
@@ -9,7 +9,7 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 1. NATUREZA DE ITEM
 --    Define se um item é "produto" ou "servico".
---    Sem dependências — criada primeiro.
+--    Sem dependências, criada primeiro.
 -- ─────────────────────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS natureza_de_item (
   id   SERIAL PRIMARY KEY,
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS natureza_de_item (
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 2. CATEGORIA DE EMPREENDIMENTO
 --    Categorias dos empreendimentos (ex: Artesanato, Alimentação, etc.)
---    Sem dependências — criada antes de empreendimento.
+--    Sem dependências, criada antes de empreendimento.
 -- ─────────────────────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS categoria_de_empreendimento (
   id   SERIAL PRIMARY KEY,
@@ -144,7 +144,7 @@ CREATE TABLE IF NOT EXISTS administrador (
 --    Depende de: empreendimento, tipo_de_item, natureza_de_item
 --
 --    id_situacao:
---      1 = Pendente (aguardando aprovação — não usado mais para itens*)
+--      1 = Pendente (aguardando aprovação, não usado mais para itens*)
 --      2 = Ativo (visível na busca pública)
 --      4 = Suspenso
 --      5 = Recusado
@@ -169,6 +169,7 @@ CREATE TABLE IF NOT EXISTS item (
   id_tipo             INT REFERENCES tipo_de_item(id) ON DELETE SET NULL,
   id_natureza         INT REFERENCES natureza_de_item(id) ON DELETE SET NULL,
   unidade             TEXT,
+  motivo_situacao     TEXT NOT NULL DEFAULT '',  -- preenchido pelo admin ao suspender
   criado_em           TIMESTAMPTZ DEFAULT NOW()
 );
 

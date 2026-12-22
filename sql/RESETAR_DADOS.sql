@@ -1,5 +1,5 @@
 -- =============================================================================
--- TRAMA VIAMÃO — RESETAR DADOS (começar do zero)
+-- TRAMA VIAMÃO: RESETAR DADOS (começar do zero)
 -- =============================================================================
 -- Apaga TODOS os dados de teste e recria só o que a especificação pede.
 -- Rode UMA vez no SQL Editor do Supabase. NÃO desfaz: use só se for começar de novo.
@@ -135,10 +135,10 @@ INSERT INTO config_home (
 )
 SELECT
   'Encontre produtos e serviços locais',
-  'Apoie a economia solidária de Viamão — RS',
+  'Apoie a economia solidária de Viamão, RS',
   'Faça parte da rede solidária de Viamão. Cadastre seu empreendimento e alcance mais pessoas.',
   'Cadastrar meu empreendimento',
-  'A Rede Solidária Viamão é uma iniciativa do Projeto Trama — IFRS Campus Viamão — para fortalecer a economia solidária e o comércio justo na região.'
+  'A Rede Solidária Viamão é uma iniciativa do Projeto Trama, do IFRS Campus Viamão, para fortalecer a economia solidária e o comércio justo na região.'
 WHERE NOT EXISTS (SELECT 1 FROM config_home);
 
 

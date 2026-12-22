@@ -31,6 +31,10 @@ import { escapar, urlSegura } from './util.js'
     const el = document.getElementById('banner-p')
     if (el) el.textContent = cfg.banner_texto
   }
+  if (cfg.sobre_texto) {
+    const el = document.getElementById('contato-texto')
+    if (el) el.textContent = cfg.sobre_texto
+  }
   if (cfg.banner_cta) {
     const el = document.getElementById('banner-cta-link')
     if (el) el.textContent = cfg.banner_cta + ' →'

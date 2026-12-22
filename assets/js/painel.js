@@ -90,7 +90,7 @@ async function init() {
   ligarBotaoSair()
 
   // ── Sidebar: status ───────────────────────────────────────────────────────
-  const statusEmp = { 1: 'Pendente', 2: 'Ativo', 3: 'Pausado', 4: 'Suspenso', 5: 'Recusado', 6: 'Excluído' }[emp.id_situacao] || '—'
+  const statusEmp = { 1: 'Pendente', 2: 'Ativo', 3: 'Pausado', 4: 'Suspenso', 5: 'Recusado', 6: 'Excluído' }[emp.id_situacao] || '-'
   document.getElementById('sidebar-status-label').textContent = statusEmp
   if (emp.id_situacao !== 2) {
     document.getElementById('sidebar-status-dot').style.background = 'var(--warn)'
@@ -121,7 +121,7 @@ async function init() {
     if (itens && itens.length) {
       grid.innerHTML = itens.map(it => {
         const sit = { 1: 'warn', 2: 'ok', 3: 'dead', 4: 'off', 5: 'bad' }[it.id_situacao] || 'off'
-        const sitNome = { 1: 'Pendente', 2: 'Disponível', 3: 'Indisponível', 4: 'Suspenso', 5: 'Recusado', 6: 'Descontinuado' }[it.id_situacao] || '—'
+        const sitNome = { 1: 'Pendente', 2: 'Disponível', 3: 'Indisponível', 4: 'Suspenso', 5: 'Recusado', 6: 'Descontinuado' }[it.id_situacao] || '-'
         const fotos = (it.foto_item || []).sort((a, b) => a.seq - b.seq)
         const fotoUrl = fotos[0]?.url_imagem
         const fotoHtml = fotoUrl

@@ -79,7 +79,7 @@ const fotosEmpRes = empId
 
 if (barra) { barra.classList.add('completa'); setTimeout(function() { barra.remove() }, 450) }
 
-document.title = item.nome + ' — Trama Viamão'
+document.title = item.nome + ' | Trama Viamão'
 if (item.id_situacao === 3) {
   const av = document.createElement('div')
   av.className = 'aviso'

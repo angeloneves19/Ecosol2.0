@@ -1,8 +1,8 @@
 -- =============================================================================
--- TRAMA VIAMÃO — Rede Solidária Viamão
+-- TRAMA VIAMÃO: Rede Solidária Viamão
 -- IFRS Campus Viamão
 -- =============================================================================
--- ARQUIVO 2: RLS — ROW LEVEL SECURITY (Segurança por linha)
+-- ARQUIVO 2: RLS, ROW LEVEL SECURITY (Segurança por linha)
 -- Execute DEPOIS do 01_tabelas.sql.
 --
 -- Este arquivo pode ser executado mais de uma vez: ele apaga as policies
@@ -258,6 +258,10 @@ BEGIN
       IF OLD.id_situacao IN (1, 4, 5) OR NEW.id_situacao NOT IN (2, 3, 6) THEN
         RAISE EXCEPTION 'Somente a administração pode alterar este status do item.' USING ERRCODE = '42501';
       END IF;
+    END IF;
+    -- O motivo da suspensão é da administração: o dono não escreve nem apaga.
+    IF TG_OP = 'UPDATE' AND to_jsonb(NEW) -> 'motivo_situacao' IS DISTINCT FROM to_jsonb(OLD) -> 'motivo_situacao' THEN
+      RAISE EXCEPTION 'Somente a administração pode alterar o motivo da situação do item.' USING ERRCODE = '42501';
     END IF;
   END IF;
   RETURN NEW;

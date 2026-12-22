@@ -1,5 +1,5 @@
 -- =====================================================================
--- 10 — Validação no servidor (limites de tamanho, preço, estoque e links)
+-- 10: Validação no servidor (limites de tamanho, preço, estoque e links)
 -- Sem isto, quem chamar a API direto (sem passar pelo site) poderia gravar
 -- textos gigantes ou valores sem sentido. As regras abaixo valem no banco,
 -- não importa por onde o dado chegue.
@@ -22,7 +22,7 @@ BEGIN
       ('empreendimento','foto_url',600),('empreendimento','motivo_situacao',500),
       ('endereco','rua',150),('endereco','numero',20),('endereco','complemento',80),
       ('endereco','bairro',80),('endereco','cidade',80),('endereco','uf',2),('endereco','cep',9),
-      ('item','nome',120),('item','descricao',2000),('item','unidade',20),
+      ('item','nome',120),('item','motivo_situacao',500),('item','descricao',2000),('item','unidade',20),
       ('usuario','nome',120),('usuario','email',254)
     ) AS t(tabela, coluna, max)
   LOOP

@@ -1,5 +1,5 @@
 -- =============================================================================
--- TRAMA VIAMÃO — Rede Solidária Viamão
+-- TRAMA VIAMÃO: Rede Solidária Viamão
 -- IFRS Campus Viamão
 -- =============================================================================
 -- ARQUIVO 3: FUNÇÕES (Stored Procedures / RPC)
@@ -135,7 +135,7 @@ BEGIN
     WHERE id = v_usuario_id;
   END IF;
 
-  -- 4. Cria o empreendimento com situação 1 (Pendente — aguarda aprovação do admin)
+  -- 4. Cria o empreendimento com situação 1 (Pendente, aguarda aprovação do admin)
   --    Todos os campos do cadastro (especificação v1.4) chegam em `dados`.
   --    Para cada dado existe um "..._visivel": se o formulário não mandar,
   --    vale o padrão seguro (CPF/CNPJ escondidos, o resto visível).

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Recuperar senha — Trama Viamão</title>
+  <title>Recuperar senha | Trama Viamão</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/tema.js"></script>
@@ -34,41 +34,35 @@
   </div>
 
   <!-- Formulário -->
-  <div role="main" id="conteudo" tabindex="-1" class="auth-form-wrap">
-    <div class="auth-form">
-
-      <div class="auth-form-logo">
-        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="10" fill="#176849"/><path d="M14 34 C14 24 24 20 24 14 C24 20 34 24 34 34" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
-        <span>Rede Solidária</span>
-      </div>
-
-      <h2>Esqueci minha senha</h2>
-      <p style="color:var(--muted);margin-bottom:1.5rem">Digite o e-mail da sua conta. Vamos enviar um link para você criar uma nova senha.</p>
-
-      <div id="aviso" style="display:none" class="aviso"></div>
-
-      <div id="form-recuperar">
-        <div class="campo">
-          <label for="campo-email">E-mail</label>
-          <input type="email" id="campo-email" placeholder="seu@email.com" required autocomplete="email">
-        </div>
-
-        <button type="button" class="botao w-full" id="btn-enviar" style="margin-top:1.25rem;width:100%;justify-content:center">
-          Enviar link de recuperação
-        </button>
-      </div>
-
-      <div id="form-sucesso" style="display:none;text-align:center">
-        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--verde)" stroke-width="1.5" style="margin-bottom:1rem"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        <h3 style="margin-bottom:.5rem">Link enviado!</h3>
-        <p style="color:var(--muted)">Verifique sua caixa de entrada (e a pasta de spam). O link expira em 1 hora.</p>
-        <a href="entrar.html" class="botao ghost" style="margin-top:1.5rem;display:inline-flex">Voltar ao login</a>
-      </div>
-
-      <p style="margin-top:1.5rem;text-align:center;font-size:.88rem;color:var(--muted)">
-        Lembrou a senha? <a href="entrar.html" style="color:var(--verde-texto)">Entrar</a>
-      </p>
+  <div role="main" id="conteudo" tabindex="-1" class="auth-formulario">
+    <div class="auth-logo-mobile">
+      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="10" fill="#176849"/><path d="M14 34 C14 24 24 20 24 14 C24 20 34 24 34 34" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+      Rede Solidária Viamão
     </div>
+
+    <div class="auth-titulo">
+      <h2>Esqueci minha senha</h2>
+      <p>Digite o e-mail da sua conta. Vamos enviar um link para você criar uma nova senha.</p>
+    </div>
+
+    <div id="aviso" style="display:none" class="aviso" role="alert"></div>
+
+    <div id="form-recuperar" class="auth-form">
+      <div class="campo">
+        <label for="campo-email">E-mail</label>
+        <input type="email" id="campo-email" placeholder="seu@email.com" required autocomplete="email">
+      </div>
+      <button type="button" class="botao w-full" id="btn-enviar" style="justify-content:center">Enviar link de recuperação</button>
+    </div>
+
+    <div id="form-sucesso" class="auth-estado" style="display:none" role="status">
+      <span class="auth-icone"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+      <h3>Link enviado</h3>
+      <p>Se o e-mail estiver cadastrado, o link chega em instantes. Olhe também a caixa de spam. O link vale por 1 hora.</p>
+      <a href="entrar.html" class="botao ghost">Voltar ao login</a>
+    </div>
+
+    <p class="auth-link">Lembrou a senha? <a href="entrar.html">Entrar</a></p>
   </div>
 </div>
 

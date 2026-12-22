@@ -2,6 +2,7 @@ import { supabase } from './supabase.js'
 import * as configSupabase from './supabase.js'
 import { ehAdministrador } from './sessao.js'
 import { escapar, traduzirErroAuth, mensagemErro } from './util.js'
+import { confirmar, avisar } from './dialogo.js'
 
 function aviso(elId, msg, tipo) {
   const el = document.getElementById(elId)
@@ -57,7 +58,7 @@ async function carregarEquipe() {
       <div class="equipe-avatar" style="background:${escapar(cor)}">${escapar(ini)}</div>
       <div class="equipe-info">
         <div class="equipe-nome">
-          ${escapar(u.nome || '—')}
+          ${escapar(u.nome || '-')}
           ${ehEu ? '<span class="badge-voce">Você</span>' : ''}
         </div>
         <div class="equipe-sub">${escapar(u.email || '')}${adm.fone ? ' · ' + escapar(adm.fone) : ''}</div>
@@ -93,14 +94,20 @@ async function toggleSituacao(idUsuario, situacaoAtual) {
     .eq('id_usuario', idUsuario)
 
   if (error) {
-    alert(mensagemErro(error, 'Não foi possível concluir.'))
+    await avisar({ titulo: 'Não foi possível concluir', texto: mensagemErro(error, 'Tente de novo em instantes.') })
     return
   }
   carregarEquipe()
 }
 
 async function removerAdmin(idUsuario, nome) {
-  if (!confirm(`Remover "${nome}" da equipe de administradores? A conta de acesso será mantida, mas ela perderá o acesso ao painel.`)) return
+  const ok = await confirmar({
+    titulo: 'Remover da equipe',
+    texto: `"${nome}" perde o acesso ao painel de administração. A conta de login continua existindo.`,
+    rotuloConfirmar: 'Remover',
+    perigo: true,
+  })
+  if (!ok) return
 
   const { error } = await supabase
     .from('administrador')
@@ -108,7 +115,7 @@ async function removerAdmin(idUsuario, nome) {
     .eq('id_usuario', idUsuario)
 
   if (error) {
-    alert(mensagemErro(error, 'Não foi possível concluir.'))
+    await avisar({ titulo: 'Não foi possível concluir', texto: mensagemErro(error, 'Tente de novo em instantes.') })
     return
   }
   carregarEquipe()

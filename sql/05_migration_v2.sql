@@ -1,5 +1,5 @@
 -- =============================================================================
--- TRAMA VIAMÃO — Migration v2 (para bancos que JÁ EXISTEM)
+-- TRAMA VIAMÃO: Migration v2 (para bancos que JÁ EXISTEM)
 -- Execute UMA vez no SQL Editor. Pode rodar de novo sem problema (IF NOT EXISTS).
 --
 -- Instalação nova (banco vazio)? NÃO precisa deste arquivo: o 01_tabelas.sql
@@ -249,6 +249,10 @@ ALTER TABLE empreendimento
   ADD COLUMN IF NOT EXISTS telefone3_visivel    BOOLEAN NOT NULL DEFAULT false,
   ADD COLUMN IF NOT EXISTS razao_social         TEXT    NOT NULL DEFAULT '',
   ADD COLUMN IF NOT EXISTS razao_social_visivel BOOLEAN NOT NULL DEFAULT false;
+
+-- 1b. Motivo da suspensão de item (escrito pelo administrador, lido pelo dono)
+ALTER TABLE item
+  ADD COLUMN IF NOT EXISTS motivo_situacao TEXT NOT NULL DEFAULT '';
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 2. Categorias organizacionais (conforme a especificação)

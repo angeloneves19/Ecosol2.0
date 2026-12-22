@@ -87,8 +87,8 @@ async function carregarNumeros() {
   ])
   const elEmps = document.getElementById('stat-emps')
   const elItens = document.getElementById('stat-itens-pub')
-  if (elEmps) elEmps.textContent = emps ?? '—'
-  if (elItens) elItens.textContent = itens ?? '—'
+  if (elEmps) elEmps.textContent = emps ?? '-'
+  if (elItens) elItens.textContent = itens ?? '-'
 }
 
 function init() {

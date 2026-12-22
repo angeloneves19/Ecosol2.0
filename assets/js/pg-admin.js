@@ -29,7 +29,7 @@ document.getElementById('stat-pend-emps').textContent = pendEmps ?? 0
 document.getElementById('stat-itens').textContent = totalItens ?? 0
 document.getElementById('stat-susp-itens').textContent = suspItens ?? 0
 
-// Fila análise — empreendimentos pendentes
+// Fila de análise: empreendimentos pendentes
 const { data: filaEmps } = await supabase
   .from('empreendimento')
   .select('id, nome, criado_em')

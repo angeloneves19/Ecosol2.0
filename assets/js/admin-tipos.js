@@ -1,6 +1,7 @@
 import { supabase } from './supabase.js'
 import { usuarioLogado, ehAdministrador, ligarBotaoSair } from './sessao.js'
 import { mensagemErro, idsNatureza } from './util.js'
+import { confirmar } from './dialogo.js'
 
 function escapar(texto) {
   const d = document.createElement('div')
@@ -123,7 +124,7 @@ async function carregarTipos(painel, idNatureza) {
         await carregarTipos(painel, idNatureza)
       },
       async (t) => {
-        if (!confirm(`Excluir "${t.nome}"?`)) return
+        if (!(await confirmar({ titulo: 'Excluir tipo', texto: `"${t.nome}" será removido da lista.`, rotuloConfirmar: 'Excluir', perigo: true }))) return
         const { error } = await supabase.from('tipo_de_item').delete().eq('id', t.id)
         if (error) { toastErro(mensagemErro(error, 'Não foi possível excluir. Se houver itens ou empreendimentos usando este registro, remova a ligação antes.')); return }
         await carregarTipos(painel, idNatureza)
@@ -172,7 +173,7 @@ async function carregarCategorias() {
         await carregarCategorias()
       },
       async (c) => {
-        if (!confirm(`Excluir "${c.nome}"?`)) return
+        if (!(await confirmar({ titulo: 'Excluir categoria', texto: `"${c.nome}" será removida da lista.`, rotuloConfirmar: 'Excluir', perigo: true }))) return
         const { error } = await supabase.from('categoria_de_empreendimento').delete().eq('id', c.id)
         if (error) { toastErro(mensagemErro(error, 'Não foi possível excluir. Se houver itens ou empreendimentos usando este registro, remova a ligação antes.')); return }
         await carregarCategorias()

@@ -1,5 +1,5 @@
 -- =====================================================================
--- 09 — Registro de atividade (auditoria)
+-- 09: Registro de atividade (auditoria)
 -- Guarda QUEM mudou a situação de empreendimentos, itens e administradores,
 -- e QUANDO. Só administrador ativo consegue ler. Ninguém consegue escrever
 -- ou apagar direto: o registro nasce de gatilhos (triggers) no banco.

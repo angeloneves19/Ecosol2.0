@@ -77,7 +77,7 @@ function adicionarArquivos(files) {
       continue
     }
     if (file.size > 5 * 1024 * 1024) {
-      mostrarMensagem(`"${file.name}" passa de 5 MB — reduza e tente de novo.`)
+      mostrarMensagem(`"${file.name}" passa de 5 MB. Reduza e tente de novo.`)
       continue
     }
     fotosNovas.push({ file, preview: URL.createObjectURL(file) })
