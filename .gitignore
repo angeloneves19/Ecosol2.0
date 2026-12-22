@@ -5,3 +5,4 @@ assets/js/supabase.js
 .vscode/
 .DS_Store
 Thumbs.db
+dist/

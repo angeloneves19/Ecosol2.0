@@ -73,7 +73,7 @@ for (const f of textos) {
 }
 
 // 4. Arquivos esperados
-for (const f of ['_headers', 'vercel.json', 'robots.txt', '404.html', 'assets/js/supabase.exemplo.js', 'assets/vendor/supabase-js.esm.js', 'sql/09_auditoria.sql', 'sql/10_validacao_servidor.sql'])
+for (const f of ['_headers', 'vercel.json', 'netlify.toml', 'package.json', 'scripts/build.mjs', 'robots.txt', '404.html', 'assets/js/supabase.exemplo.js', 'assets/vendor/supabase-js.esm.js', 'sql/09_auditoria.sql', 'sql/10_validacao_servidor.sql'])
   if (!existsSync(join(raiz, f))) falha(`arquivo esperado não existe: ${f}`)
 
 // 5. Gitignore protege a chave

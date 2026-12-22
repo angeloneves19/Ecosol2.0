@@ -1,0 +1,12 @@
+{
+  "name": "trama-viamao",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rede Solidária Viamão (Projeto Trama, IFRS Campus Viamão). Site estático com Supabase.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verificar": "node scripts/verificar.mjs",
+    "sitemap": "node scripts/gerar-sitemap.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
