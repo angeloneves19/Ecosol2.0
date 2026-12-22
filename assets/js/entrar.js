@@ -2,29 +2,65 @@ import { supabase } from './supabase.js'
 import { traduzirErroAuth } from './util.js'
 import { concluirCadastroPendente } from './sessao.js'
 
+// Mostra o motivo na própria tela de login. Antes, qualquer falha de leitura
+// mandava a pessoa para "criar conta" sem explicar nada.
+function falhaLeitura(o_que, erro) {
+  const msgDiv = document.getElementById('msg-erro')
+  const msgTxt = document.getElementById('msg-erro-texto')
+  const detalhe = erro ? ' (detalhe técnico: ' + [erro.code, erro.message].filter(Boolean).join(' ') + ')' : ''
+  msgTxt.textContent = 'A senha está certa, mas não consegui ler ' + o_que + '.' + detalhe +
+    ' Tente de novo e, se continuar, avise a administração.'
+  msgDiv.style.display = 'flex'
+  return false
+}
+
+// Devolve true quando redirecionou; false quando parou aqui e já mostrou o motivo.
 async function redirecionarAposLogin() {
   const { data: { session } } = await supabase.auth.getSession()
   const user = session?.user
-  if (!user) return
+  if (!user) return false
 
-  let { data: u } = await supabase.from('usuario').select('id').eq('auth_id', user.id).maybeSingle()
+  // limit(1) em vez de maybeSingle(): se por algum motivo houver linha repetida,
+  // não vira erro e não manda a pessoa para o cadastro à toa.
+  const buscarUsuario = () => supabase.from('usuario').select('id').eq('auth_id', user.id).limit(1)
+
+  let r = await buscarUsuario()
+  if (r.error) return falhaLeitura('o teu cadastro', r.error)
+  let u = r.data?.[0]
 
   // Primeiro acesso depois de confirmar o e-mail: conclui o cadastro guardado
   if (!u && await concluirCadastroPendente(session)) {
-    ;({ data: u } = await supabase.from('usuario').select('id').eq('auth_id', user.id).maybeSingle())
+    r = await buscarUsuario()
+    if (r.error) return falhaLeitura('o teu cadastro', r.error)
+    u = r.data?.[0]
   }
-  if (!u) { window.location.href = 'cadastrar.html'; return }
+  if (!u) { window.location.href = 'cadastrar.html'; return true }
 
-  const { data: adm } = await supabase.from('administrador').select('id_usuario').eq('id_usuario', u.id).maybeSingle()
-  if (adm) { window.location.href = 'admin.html'; return }
+  // Administrador: confere pela função do banco (não depende de leitura da tabela)
+  // e, se ela não confirmar, olha a própria linha para dar uma resposta clara.
+  const eAdm = await supabase.rpc('e_admin_ativo')
+  if (eAdm.data === true) { window.location.href = 'admin.html'; return true }
 
-  const { data: vinculo } = await supabase
+  const ra = await supabase.from('administrador').select('id_usuario, situacao').eq('id_usuario', u.id).limit(1)
+  if (ra.error) return falhaLeitura('o teu perfil de administrador', ra.error)
+  const adm = ra.data?.[0]
+  if (adm) {
+    if (adm.situacao === 'ativo') { window.location.href = 'admin.html'; return true }
+    const msgDiv = document.getElementById('msg-erro')
+    document.getElementById('msg-erro-texto').textContent = 'Esta conta de administrador está inativa. Fale com outro administrador.'
+    msgDiv.style.display = 'flex'
+    return false
+  }
+
+  const rv = await supabase
     .from('usuario_empreendimento')
     .select('id_empreendimento')
     .eq('id_usuario', u.id)
-    .maybeSingle()
+    .limit(1)
+  if (rv.error) return falhaLeitura('o teu empreendimento', rv.error)
+  const vinculo = rv.data?.[0]
 
-  if (!vinculo) { window.location.href = 'cadastrar.html'; return }
+  if (!vinculo) { window.location.href = 'cadastrar.html'; return true }
 
   const { data: emp } = await supabase
     .from('empreendimento')
@@ -41,6 +77,7 @@ async function redirecionarAposLogin() {
     6: 'status-excluido.html'
   }
   window.location.href = paginaPorSit[emp?.id_situacao] ?? 'status-pendente.html'
+  return true
 }
 
 async function carregarNumeros() {
@@ -81,7 +118,8 @@ function init() {
       return
     }
 
-    await redirecionarAposLogin()
+    const foi = await redirecionarAposLogin()
+    if (!foi) { btn.disabled = false; btn.textContent = 'Entrar na conta' }
   })
 
   carregarNumeros()

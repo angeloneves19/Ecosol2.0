@@ -195,22 +195,35 @@ O site precisa de duas informações do teu projeto:
 
 O sistema precisa de pelo menos um admin para aprovar os empreendimentos cadastrados e gerenciar os itens.
 
-**Para criar o primeiro admin:**
+**Para criar o primeiro admin (NÃO use a página `cadastrar.html`: ela cria um empreendimento, e o administrador não tem empreendimento):**
 
-1. **Primeiro, crie uma conta normal pelo site** — acesse a página de cadastro (`cadastrar.html`) e crie uma conta com o e-mail que será do admin
+1. No Supabase: **Authentication → Users → Add user → Create new user**. Informe o e-mail e a senha do admin e marque **Auto Confirm User**.
 
-2. **Depois, promova esse usuário a admin pelo SQL Editor:**
-
-   No SQL Editor do Supabase, execute:
+2. No **SQL Editor**, execute (troque só o e-mail e o nome). Funciona tanto no banco novo quanto no antigo, e pode rodar de novo sem duplicar nada:
    ```sql
-   -- Substitua 'email@do.admin' pelo e-mail que você cadastrou
+   -- 1) cria o usuário ligado à conta do passo 1
+   INSERT INTO usuario (nome, email, auth_id)
+   SELECT 'Nome do Admin', u.email, u.id
+   FROM auth.users u
+   WHERE u.email = 'email@do.admin'
+     AND NOT EXISTS (SELECT 1 FROM usuario x WHERE x.auth_id = u.id);
+
+   -- 2) SÓ SE o seu banco for o antigo (tem as colunas id_tipo / id_situacao em "usuario"):
+   --    o administrador exige tipo 1 e situação 1. Se der erro de coluna inexistente, ignore este bloco.
+   UPDATE usuario SET id_tipo = 1, id_situacao = COALESCE(id_situacao, 1)
+   WHERE email = 'email@do.admin';
+
+   -- 3) promove a administrador ativo
    INSERT INTO administrador (id_usuario, situacao)
-   SELECT u.id, 'ativo'
-   FROM usuario u
-   WHERE u.email = 'email@do.admin';
+   SELECT us.id, 'ativo'
+   FROM usuario us
+   WHERE us.email = 'email@do.admin'
+     AND NOT EXISTS (SELECT 1 FROM administrador a WHERE a.id_usuario = us.id);
    ```
 
-3. **Verificação:** faça logout e entre de novo em `pages/entrar.html` com esse e-mail. Quem é administrador ativo cai direto na tela `pages/admin.html`.
+3. **Verificação:** entre em `pages/entrar.html` com esse e-mail. Quem é administrador ativo cai direto em `pages/admin.html`. Se aparecer uma mensagem de erro com "detalhe técnico", ela diz exatamente o que o banco recusou.
+
+> Uma conta é **ou** administrador **ou** dono de empreendimento. No banco antigo isso é obrigatório (o tipo do usuário é 1 ou 2). Quem precisa dos dois papéis usa dois e-mails diferentes.
 
 > Depois do primeiro, novos administradores são criados dentro do próprio site, em **Administradores**. O SQL acima só é necessário uma vez.
 
@@ -366,7 +379,7 @@ Verifique se o empreendimento tem `id_situacao = 2`. Apenas empreendimentos ativ
 Verifique se o bucket `fotos` foi criado como **público** e se as policies de INSERT foram criadas corretamente.
 
 ### "Painel de admin não aparece"
-Verifique se o usuário está na tabela `administrador` com `situacao = 'ativo'` e se fez logout/login após a inserção.
+Verifique se o usuário está na tabela `administrador` com `situacao = 'ativo'` e se fez logout/login após a inserção. Se o login mostrar "detalhe técnico", esse texto é o erro real do banco (por exemplo, falta de permissão na tabela).
 
 ### "Link de recuperação de senha não funciona" / "o e-mail não chega"
 1. **O e-mail não chega**: o envio padrão do Supabase só entrega para membros da equipe do projeto e tem limite de poucos e-mails por hora. Configure SMTP próprio (Passo 2). A tela mostra "O envio de e-mails ainda não está liberado" quando o Supabase recusa o destinatário.

@@ -3898,3 +3898,16 @@ p a:not(.botao), small a, li a:not(.botao), .auth-link a, .ajuda a, label a { te
 }
 [tabindex="-1"]:focus { outline: none; box-shadow: none; }
 .topo-sino, .topo-usuario { cursor: default; }
+
+
+/* Campo de senha com botão "olhinho" (assets/js/ver-senha.js) */
+.senha-wrap { position: relative; display: block; width: 100%; }
+.senha-wrap input { padding-right: 44px; }
+.senha-olho {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: 42px; display: flex; align-items: center; justify-content: center;
+  background: none; border: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--muted); cursor: pointer;
+}
+.senha-olho:hover { color: var(--ink); }
+.senha-olho:focus-visible { outline: 2px solid var(--verde); outline-offset: -2px; }

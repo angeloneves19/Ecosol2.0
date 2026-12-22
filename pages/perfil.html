@@ -5,8 +5,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Meu Perfil — Trama Viamão</title>
+  <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/tema.js"></script>
+  <script src="../assets/js/ver-senha.js" defer></script>
 </head>
 <body>
 <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
@@ -323,10 +325,6 @@
           <label for="senha-nova2">3. Repita a nova senha</label>
           <input type="password" id="senha-nova2" autocomplete="new-password">
         </div>
-        <label class="campo-check" style="justify-self:start;flex-direction:row;align-items:center;gap:8px;background:none;padding:0">
-          <input type="checkbox" id="senhas-mostrar">
-          <span>Mostrar as senhas</span>
-        </label>
       </div>
       <div id="msg-senha" role="status" style="display:none"></div>
       <div>

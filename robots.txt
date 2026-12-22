@@ -1,0 +1,12 @@
+# Trama Viamão. As páginas de painel, admin e login também têm "noindex".
+User-agent: *
+Allow: /
+Disallow: /pages/admin
+Disallow: /pages/painel.html
+Disallow: /pages/perfil.html
+Disallow: /pages/item-form.html
+Disallow: /pages/itens.html
+Disallow: /pages/status-
+
+# Depois de publicar, acrescente a linha abaixo com o seu endereço real:
+# Sitemap: https://SEU-DOMINIO/sitemap.xml

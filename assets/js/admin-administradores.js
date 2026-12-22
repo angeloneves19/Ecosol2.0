@@ -251,11 +251,23 @@ document.getElementById('form-add-admin')?.addEventListener('submit', async (e) 
     return
   }
 
-  const { data: novoUsuario, error: errU } = await supabase
+  // Banco antigo: o administrador exige usuario.id_tipo = 1 e id_situacao = 1 (chave
+  // composta). Sem isso o usuário nascia sem tipo e NÃO virava administrador: no login
+  // ele caía em "criar empreendimento". No banco novo essas colunas não existem, então
+  // tentamos com elas e, se o banco disser que a coluna não existe, repetimos sem elas.
+  const base = { nome, email, auth_id: authData.user.id }
+  let { data: novoUsuario, error: errU } = await supabase
     .from('usuario')
-    .insert({ nome, email, auth_id: authData.user.id })
+    .insert({ ...base, id_tipo: 1, id_situacao: 1 })
     .select('id')
     .maybeSingle()
+  if (errU && /id_tipo|id_situacao|column|schema cache/i.test((errU.message || '') + ' ' + (errU.code || ''))) {
+    ;({ data: novoUsuario, error: errU } = await supabase
+      .from('usuario')
+      .insert(base)
+      .select('id')
+      .maybeSingle())
+  }
 
   if (errU) {
     aviso('aviso-add-admin', 'A conta foi criada, mas não foi possível salvar o usuário. ' + mensagemErro(errU, 'Tente de novo.'), 'warn')

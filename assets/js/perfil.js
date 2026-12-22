@@ -550,14 +550,6 @@ document.getElementById('btn-excluir-confirmar')?.addEventListener('click', asyn
   }
 })
 
-// "Mostrar as senhas" mostra ou esconde os três campos de uma vez
-document.getElementById('senhas-mostrar')?.addEventListener('change', e => {
-  ;['senha-atual', 'senha-nova', 'senha-nova2'].forEach(id => {
-    const campo = document.getElementById(id)
-    if (campo) campo.type = e.target.checked ? 'text' : 'password'
-  })
-})
-
 // ── Trocar senha (logado) ───────────────────────────────────────────────────
 // Pede a senha ATUAL e confere de verdade antes de trocar: se alguém pegar um
 // computador deixado logado, não consegue trancar o dono para fora da conta.

@@ -24,16 +24,17 @@ export const LEGAL = {
   // PREENCHER (deixe '' se ainda não souber; não coloque valor de teste)
   cnpj: '10.637.926/0017-03',   // IFRS Campus Viamão (informado pelo responsável; consta em editais do campus)
   endereco: 'Avenida Senador Salgado Filho, 7000, bairro São Lucas, Viamão/RS, CEP 94440-000', // CONFIRMAR com a direção do campus
-  emailContato: '',       // e-mail de contato geral e de denúncias
-  encarregadoNome: '',    // encarregado de dados (DPO), nome da pessoa ou do setor
-  encarregadoEmail: '',   // e-mail para pedidos de titulares (LGPD, art. 18)
+  telefone: '(51) 3320-7100',                   // central do IFRS Campus Viamão (informado pelo responsável)
+  emailContato: 'central@viamao.ifrs.edu.br',   // central do campus (informado pelo responsável)
+  encarregadoNome: 'IFRS Campus Viamão',        // CONFIRMAR: se o campus tiver encarregado de dados (DPO) próprio, troque pelo nome/setor dele
+  encarregadoEmail: 'central@viamao.ifrs.edu.br', // CONFIRMAR: idem; hoje usa o e-mail da central, o único informado
   foro: '',               // comarca do foro, ex.: Viamão/RS (confirmar com o jurídico)
-  hospedagemSite: '',     // onde o site está hospedado, ex.: GitHub Pages
+  hospedagemSite: 'Netlify',  // TROQUE se publicar em outro lugar (Cloudflare Pages, Vercel, GitHub Pages...)
   regiaoBanco: ''         // região do projeto Supabase, ex.: São Paulo (sa-east-1)
 }
 
 const ROTULOS = {
-  cnpj: 'CNPJ', endereco: 'endereço', emailContato: 'e-mail de contato',
+  cnpj: 'CNPJ', endereco: 'endereço', telefone: 'telefone', emailContato: 'e-mail de contato',
   encarregadoNome: 'nome do encarregado de dados', encarregadoEmail: 'e-mail do encarregado',
   foro: 'foro', hospedagemSite: 'hospedagem do site', regiaoBanco: 'região do banco de dados'
 }

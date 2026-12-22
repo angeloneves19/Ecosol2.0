@@ -69,14 +69,18 @@ export async function usuarioLogado() {
 }
 
 export async function ehAdministrador(idUsuario) {
+  // A função do banco confere "admin ATIVO" sem depender de leitura da tabela
+  const viaFuncao = await supabase.rpc('e_admin_ativo')
+  if (viaFuncao.data === true) return true
+
   const { data } = await supabase
     .from('administrador')
     .select('id_usuario')
     .eq('id_usuario', idUsuario)
     .eq('situacao', 'ativo')
-    .maybeSingle()
+    .limit(1)
 
-  return Boolean(data)
+  return Boolean(data?.length)
 }
 
 export async function meuEmpreendimento() {

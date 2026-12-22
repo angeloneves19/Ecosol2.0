@@ -215,7 +215,13 @@ form.addEventListener('submit', async (e) => {
   if (ehUsuarioFantasma) {
     const { data: { user } } = await supabase.auth.getUser()
     if (user) {
-      const { data: u } = await supabase.from('usuario').select('id').eq('auth_id', user.id).maybeSingle()
+      const { data: lista, error: errLer } = await supabase.from('usuario').select('id').eq('auth_id', user.id).limit(1)
+      // Se não deu para ler, NÃO segue: criar empreendimento em cima de uma conta que talvez já exista seria errado
+      if (errLer) {
+        mostrarErro('Esta conta já existe, mas não consegui conferir o cadastro. Use "Entrar agora" e tente de novo.')
+        return resetBtn()
+      }
+      const u = lista?.[0]
       if (u) {
         // Cadastro completo — só precisa entrar
         mostrarErro('Esta conta já está completa. Clique em "Entrar agora" para acessar.')
